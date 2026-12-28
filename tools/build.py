@@ -24,6 +24,7 @@ CURVE_THIN = 0.7  # 曲線は、混んでいても基本の太さのこの割合
 LOOP_FILL = 1.3   # 小さな輪の線幅の上限(輪の半径に対する割合)
 LOOP_THIN = 0.55  # ただし、基本の太さのこの割合より細くはしない
 SHORT_THIN = 0.75 # 短い点の横を通る長い線も、この割合までしか細らせない
+EVEN = 1.2        # 1字の中の、いちばん太い線と細い線の比の上限
 TOUCH = 4.0       # 骨格がこれより近ければ、接している画と見なす
 FLARE = 0.06      # 1画の書き始めから終わりへの太り
 WOBBLE = 0.9      # 手書きのゆらぎの大きさ
@@ -45,13 +46,15 @@ class Brush:
     min_gap: float    # 並んだ線の間に残す隙間
     wide: float       # 字幅の倍率。骨格だけを横に広げ、線の太さは変えない
     side: float       # 横組みの左右の空き(フォント単位)
+    even: float       # 混んだ字でも、太い線は基本の太さのこの割合より細くしない
+    even_at: float    # 細いほうから数えて、画の長さのこの割合にあたる線幅を、字全体の太さの基準にする
     fit: float        # 太った分だけ字を縮め、上下の枠に収める
 
 
 # 名前: (筆, OS/2 の太さ, 出力)
 WEIGHTS = {
-    "Regular": (Brush(15.0, 7.0, 5.0, 1.0, 18, 1.0), 700, "fonts/GebaProtoA.ttf"),
-    "Heavy": (Brush(21.0, 8.0, 4.0, 1.25, 12, 0.96), 900, "fonts/GebaProtoA-Heavy.ttf"),
+    "Regular": (Brush(15.0, 7.0, 5.0, 1.0, 18, 0.78, 0.27, 1.0), 700, "fonts/GebaProtoA.ttf"),
+    "Heavy": (Brush(21.0, 8.0, 4.0, 1.25, 12, 0.7, 0.2, 0.96), 900, "fonts/GebaProtoA-Heavy.ttf"),
 }
 
 # ---- フォントの寸法 --------------------------------------------------------
@@ -333,7 +336,7 @@ def flatten_hook(stroke, brush):
 def move_end(run, end, dist):
     """線の端を、線の向きに dist だけのばす(負なら縮める)。"""
     pts = run if end else run[::-1]
-    while dist < 0 and len(pts) > 2 and math.dist(pts[-1], pts[-2]) <= -dist:
+    while dist < 0 and len(pts) > 2 and math.dist(pts[-1], pts[-2]) <= 0.5 - dist:
         dist += math.dist(pts[-1], pts[-2])
         pts = pts[:-1]
     a, b = pts[-2], pts[-1]
@@ -391,6 +394,8 @@ def tidy(lines):
             continue  # 斜めに抜ける払いは切らない
         if -d > 0.3 * sum(math.dist(r[0], r[-1]) for r in lines[i][0]):
             continue  # 短い点は切らない(消えてしまうため)
+        if -d > 0.7 * math.dist(lines[i][0][-end][0], lines[i][0][-end][-1]):
+            continue  # 折れ線の端の区間も、まるごとは切らない
         if poke > STUB:
             d = max(POKE - poke, 0)  # 突き抜ける線は、はっきり出す
         elif side in found and found[side][2] == (i, end) and -found[side][0] - found[side][1] <= STUB:
@@ -399,6 +404,26 @@ def tidy(lines):
         runs = lines[i][0]
         runs[-end] = move_end(runs[-end], end, d)
     return joints
+
+
+def even(lines, brush):
+    """1字の中の線幅をそろえる。混んだ字は、細い所に合わせて字全体を細くする。
+
+    lines: [(区切った線のリスト, 線幅のリスト)]。線幅を書き換える。
+    戻り値: 許す線幅の (下限, 上限)。太さを指定した画も、これに合わせる。
+    """
+    marks = sorted((w, LineString(run).length) for runs, widths in lines for run, w in zip(runs, widths))
+    rest = sum(n for _, n in marks) * brush.even_at
+    for low, n in marks:
+        rest -= n
+        if rest <= 0:
+            break
+    else:
+        return 0, math.inf
+    high = max(low * EVEN, brush.width * brush.even)
+    for _, widths in lines:
+        widths[:] = [min(max(w, high / EVEN), high) for w in widths]
+    return high / EVEN, high
 
 
 def round_nodes(stroke):
@@ -448,6 +473,7 @@ def outline(glyph, brush):
             widths.append(width)
         lines.append(([run for run, _ in runs], widths))
     plain = [i for i, s in enumerate(strokes) if not s.width and s.cap != "ring"]
+    low, high = even([lines[i] for i in plain], brush)
     joints = tidy([lines[i] for i in plain])
     for s, (runs, widths) in zip(strokes, lines):
         s = round_nodes(s)
@@ -464,7 +490,7 @@ def outline(glyph, brush):
                 discs = [Point(p).buffer(w / 2, 24) for p, w in zip((runs[0][0], runs[0][-1]), s.width)]
                 shapes.append(unary_union(discs).convex_hull)
             else:
-                shapes.append(ribbon(runs[0], *s.width))
+                shapes.append(ribbon(runs[0], *(min(max(w, low), high) for w in s.width)))
             continue
         corners = [n for n in s.nodes[1:-1] if not n.smooth]
         for i, (run, w) in enumerate(zip(runs, widths)):

@@ -1,0 +1,2 @@
+# GitHub Pages の設定。公開サイトの容量の上限(1GB)を超えないよう、ビラ画像などは載せない
+exclude: [images, proof, skeleton, tools, context.md, README.md, CREDITS.txt]
