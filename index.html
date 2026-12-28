@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ゲバ文字フォント</title>
+<meta name="description" content="1970年代の学生運動のビラに書かれた「ゲバ文字」を再現するフォント。好きな言葉を立て看板に書いて試せます。">
+<meta property="og:title" content="ゲバ文字フォント">
+<meta property="og:description" content="1970年代の学生運動のビラに書かれた「ゲバ文字」を再現するフォント。">
+<meta property="og:image" content="https://gebamoji-font.github.io/gebamoji-font/site/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/GebaProtoA.ttf" as="font" type="font/ttf" crossorigin>
+<style>
+@font-face{font-family:Geba;font-weight:400;font-display:block;src:url(fonts/GebaProtoA.ttf)}
+@font-face{font-family:Geba;font-weight:900;font-display:block;src:url(fonts/GebaProtoA-Heavy.ttf)}
+:root{color-scheme:light;--red:#d5231c;--ink:#111;--paper:#fff;--rule:#111;--dim:#555}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.75 "Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic Medium","Noto Sans JP",sans-serif;overflow-x:clip}
+.band{padding:clamp(48px,7vw,104px) max(5vw,16px)}
+.band>*{max-width:1240px;margin-inline:auto}
+h1,h2,.g{font-family:Geba,sans-serif;font-weight:900;line-height:1.1;margin:0}
+h2{font-size:clamp(40px,6vw,72px);margin-bottom:.35em}
+p{margin:0 0 1em;max-width:38em}
+a{color:inherit;text-underline-offset:.2em}
+:focus-visible{outline:3px solid #1557ff;outline-offset:3px}
+
+.hero{background:var(--red);color:#fff;padding-block:clamp(20px,3vw,44px)}
+.hero>div{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:stretch}
+.board{background:#fff;color:var(--ink);height:clamp(420px,82vh,820px);display:grid;place-items:center;overflow:hidden;box-shadow:12px 12px 0 #8d120d;position:relative}
+#text{font-family:Geba,sans-serif;white-space:pre;line-height:1.06;width:max-content}
+#text.v{writing-mode:vertical-rl}
+.side{display:flex;flex-direction:column;justify-content:space-between;gap:28px}
+h1{font-size:clamp(60px,10.4vw,150px)}
+.side p{font-size:17px;margin:.8em 0 0}
+form{display:grid;gap:14px}
+label,legend{font-weight:700;font-size:15px}
+textarea{display:block;width:100%;margin-top:6px;font:inherit;font-weight:400;font-size:18px;line-height:1.5;padding:10px 12px;border:0;border-radius:0;background:#fff;color:var(--ink);resize:vertical}
+fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px 20px}
+.seg{display:inline-flex;border:2px solid #fff}
+.seg label{position:relative;display:grid;place-items:center;min-height:44px;padding:0 16px;cursor:pointer}
+.seg input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.seg label:has(:checked){background:#fff;color:var(--red)}
+.seg label:has(:focus-visible){outline:3px solid #fff;outline-offset:4px}
+.check{display:flex;align-items:center;gap:8px;min-height:48px;cursor:pointer}
+.check input{width:22px;height:22px;accent-color:#111;margin:0}
+.ideas{display:flex;flex-wrap:wrap;gap:8px}
+.ideas button{font:24px/1 Geba,sans-serif;color:#fff;background:#a91711;border:0;padding:0 14px;min-height:44px;cursor:pointer}
+.ideas button:hover{background:#111}
+#none{min-height:1.75em;margin:0;font-size:15px;font-weight:700}
+
+.pair{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:clamp(16px,3vw,48px);align-items:start;margin-top:32px}
+figure{margin:0}
+figcaption{font-size:14px;color:var(--dim);margin-top:8px}
+.tall{height:clamp(420px,48vw,600px);display:block;max-width:none}
+.vtext{font-family:Geba;writing-mode:vertical-rl;line-height:1;white-space:nowrap;font-size:calc(clamp(420px,48vw,600px)*.158);justify-self:start}
+.wide{display:grid;gap:clamp(20px,3vw,36px);container-type:inline-size}.wide figure{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4cqw;align-items:center}
+.wide img{display:block;width:100%}
+.wide .g{font-size:13.2cqw;white-space:nowrap;line-height:1.1}.wide .n5{font-size:11.4cqw}
+
+.make{background:#111;color:#fff}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,3vw,48px);margin-top:32px}
+.steps svg{width:100%;display:block;background:#fff;color:#111}
+.steps figcaption{color:#fff;font-size:16px}
+.steps b{display:block;font-size:20px}
+
+.filter{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-bottom:20px}
+.filter .seg{border-color:#111}.filter .seg label:has(:checked){background:#111;color:#fff}
+.filter .seg label:has(:focus-visible){outline-color:#1557ff}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));border:solid var(--rule);border-width:1px 0 0 1px}
+#list button{font:400 46px/1 Geba;aspect-ratio:1;border:solid var(--rule);border-width:0 1px 1px 0;background:none;color:inherit;padding:0;cursor:pointer}
+#list.heavy button{font-weight:900;font-size:42px}
+#list button:hover{background:var(--red);color:#fff}
+dialog{border:0;padding:0;width:min(880px,calc(100vw - 32px));background:#fff;color:#111;box-shadow:12px 12px 0 #8d120d}
+dialog::backdrop{background:#d5231ce6}
+dialog>div{padding:clamp(16px,3vw,32px)}
+dialog .steps{margin-top:0}dialog .steps figcaption{color:#111;font-size:15px}
+dialog p{margin:16px 0 0}
+.close{font:inherit;font-weight:700;min-height:44px;padding:0 20px;background:#111;color:#fff;border:0;margin-top:20px;cursor:pointer}
+
+.get{background:var(--red);color:#fff}
+.dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2.5vw,32px);margin:28px auto 32px}
+.dl a{background:#fff;color:#111;text-decoration:none;padding:clamp(18px,3vw,36px);box-shadow:8px 8px 0 #8d120d}
+.dl a:hover{background:#111;color:#fff}
+.dl span{display:block;font-family:Geba;font-size:clamp(56px,8.6vw,118px);line-height:1.15;white-space:nowrap}
+.dl b{text-decoration:underline;text-underline-offset:.2em}
+footer{background:#111;color:#fff;font-size:15px}
+footer p{max-width:52em}
+
+@media(max-width:820px){
+.hero>div{grid-template-columns:minmax(0,1fr)}
+.side{display:contents}h1{font-size:22vw}.intro{order:-1}
+.board{height:min(62vh,520px);box-shadow:8px 8px 0 #8d120d}
+.pair{grid-template-columns:auto minmax(0,1fr);justify-content:start}
+.wide{grid-column:1/-1}
+}
+@media(max-width:560px){
+.steps{gap:10px}.steps figcaption,dialog .steps figcaption{font-size:13px;line-height:1.5}.steps b{font-size:16px}
+#list{grid-template-columns:repeat(auto-fill,minmax(54px,1fr))}#list button{font-size:38px}#list.heavy button{font-size:34px}
+.dl{grid-template-columns:minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="band hero"><div>
+  <div class="board" id="board"><div id="text" class="v" aria-live="off">勇気ある
+行動を！</div></div>
+  <div class="side">
+    <div class="intro">
+      <h1>ゲバ文字</h1>
+      <p>1970年代の学生運動のビラや立て看板に書かれた、角ばった手書き文字を再現するフォントです。看板に好きな言葉を書いてみてください。</p>
+    </div>
+    <form id="form">
+      <label for="input">看板に書く言葉<textarea id="input" rows="2" maxlength="60" autocomplete="off">勇気ある
+行動を！</textarea></label>
+      <p id="none" role="status"></p>
+      <fieldset aria-label="書き方">
+        <span class="seg"><label><input type="radio" name="dir" value="v" checked>縦書き</label><label><input type="radio" name="dir" value="h">横書き</label></span>
+        <span class="seg"><label><input type="radio" name="w" value="400">標準</label><label><input type="radio" name="w" value="900" checked>極太</label></span>
+        <label class="check"><input type="checkbox" id="alt">略字にする(闘・学・戦など)</label>
+      </fieldset>
+      <div class="ideas" id="ideas" aria-label="例文"></div>
+    </form>
+  </div>
+</div></header>
+
+<main>
+<section class="band" id="bira">
+  <h2>ビラとくらべる</h2>
+  <p>茶色い紙が1976年頃の実物のビラ、その隣がこのフォントです。実物をなぞったものではなく、観察した書き方の規則から作り直しています。</p>
+  <div class="pair">
+    <figure><img class="tall" src="site/bira-koudou.jpg" width="150" height="1175" style="width:auto" alt="実物のビラの見出し「勇気ある行動を！」"></figure>
+    <div class="vtext" aria-hidden="true">勇気ある行動を！</div>
+    <div class="wide">
+      <figure><img src="site/bira-danatsu.jpg" width="715" height="202" style="height:auto" alt="実物のビラの見出し「不当弾圧」"><div class="g" aria-hidden="true">不当弾圧</div></figure>
+      <figure><img src="site/bira-gakuhi.jpg" width="545" height="205" style="height:auto" alt="実物のビラの見出し「学費値上」"><div class="g" aria-hidden="true">学費値上</div></figure>
+      <figure><img src="site/bira-shomei.jpg" width="856" height="206" style="height:auto" alt="実物のビラの見出し「署名に集中」"><div class="g n5" aria-hidden="true">署名に集中</div></figure>
+    </div>
+  </div>
+</section>
+
+<section class="band make" id="make">
+  <h2>作り方</h2>
+  <p>輪郭ではなく、線の中心である「骨格」だけを書きます。それを筆の規則で太らせると字になります。端は直角に切り、横画だけを右上がりにし、混んだ字は全体を細くします。</p>
+  <div class="steps" id="steps"></div>
+</section>
+
+<section class="band" id="all">
+  <h2>入っている字</h2>
+  <p><span id="count"></span>字を押すと、骨格と2種類の太さが見られます。</p>
+  <div class="filter">
+    <span class="seg" id="kind"></span>
+    <span class="seg"><label><input type="radio" name="lw" value="400" checked>標準</label><label><input type="radio" name="lw" value="900">極太</label></span>
+  </div>
+  <div id="list"></div>
+</section>
+
+<section class="band get" id="get">
+  <h2>フォントをもらう</h2>
+  <p>試作版です。字はこれからも増え、形も変わります。</p>
+  <div class="dl">
+    <a href="fonts/GebaProtoA.ttf" download><span aria-hidden="true">団結文字</span><b>標準をダウンロード(TTF)</b></a>
+    <a href="fonts/GebaProtoA-Heavy.ttf" download><span style="font-weight:900" aria-hidden="true">団結文字</span><b>極太をダウンロード(TTF)</b></a>
+  </div>
+  <p>縦書きでは、字の高さに合わせて上下が詰まります。略字は、OpenType機能の「ss01」に対応したソフトで使えます。</p>
+  <p>フォントの利用条件はまだ決まっていません。作品や製品に使う前に、<a href="https://github.com/gebamoji-font/gebamoji-font">GitHub</a>で最新の状況を確かめてください。</p>
+</section>
+</main>
+
+<footer class="band">
+  <p>ビラの画像: 東北大学史料館<a href="https://touda.tohoku.ac.jp/">「長い1960年代」デジタルアーカイブ</a>(後藤斉収集資料 学生運動関係ビラ、1976年頃)、CC BY。見出しの部分を切り抜いて掲載しています。</p>
+  <p>骨格データと生成プログラムは<a href="https://github.com/gebamoji-font/gebamoji-font">GitHub</a>で公開しています。</p>
+</footer>
+
+<dialog id="dlg" aria-label="字の詳細"><div><div class="steps" id="detail"></div><p id="about"></p><button class="close" id="close" type="button">閉じる</button></div></dialog>
+
+<script src="site/glyphs.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id), byChar=new Map(GLYPHS.map(g=>[g[0],g]));
+const has=c=>byChar.has(c)||' 　\n!?！？'.includes(c);
+
+// 看板: 枠いっぱいに収まる大きさにする
+const board=$('board'), text=$('text'), input=$('input'), form=$('form');
+const fit=()=>{
+  text.style.fontSize='100px';
+  const r=text.getBoundingClientRect(), k=Math.min(board.clientWidth*.88/r.width, board.clientHeight*.9/r.height);
+  text.style.fontSize=Math.min(100*k,560)+'px';
+};
+const write=()=>{
+  const t=input.value.replace(/\s+$/,'');
+  text.textContent=t||' ';
+  text.className=form.dir.value; text.style.fontWeight=form.w.value;
+  text.style.fontFeatureSettings=$('alt').checked?'"ss01"':'normal';
+  const no=[...new Set(t)].filter(c=>!has(c));
+  $('none').textContent=no.length?`まだ入っていない字: ${no.join(' ')}`:'';
+  fit();
+};
+form.addEventListener('input',write); form.addEventListener('submit',e=>e.preventDefault());
+const ideas=['団結\n勝利！','学費\n値上げ\n阻止','暴力反対','全員集合','文字を\n書こう'];
+for(const t of ideas){const b=document.createElement('button');b.type='button';b.textContent=t.replace(/\n/g,'');b.onclick=()=>{input.value=t;write()};$('ideas').append(b)}
+const ro=new ResizeObserver(fit); ro.observe(board);
+
+// 骨格 → 標準 → 極太
+const steps=(c,box)=>{
+  const d=byChar.get(c)[2], t=(w,x)=>`<text x="${x}" y="880" font-family="Geba" font-size="1000" font-weight="${w}"`;
+  const svg=(s,l)=>`<svg viewBox="${-(1080-l)/2} -60 1080 1120" aria-hidden="true">${s}</svg>`;
+  const cap=[['骨格','人が書くのは、この線だけ'],['標準','筆の規則で太らせる'],['極太','字幅を広げ、さらに太く']];
+  const pic=[svg(`<path d="${d}" fill="#d5231c" stroke="#d5231c" stroke-width="6"/>`,720),
+    svg(t(400,0)+` fill="#111">${c}</text><path d="${d}" fill="#fff"/>`,720), svg(t(900,0)+` fill="#111">${c}</text>`,900)];
+  box.innerHTML=pic.map((p,i)=>`<figure>${p}<figcaption><b>${cap[i][0]}</b>${cap[i][1]}</figcaption></figure>`).join('');
+};
+steps('闘',$('steps'));
+
+// 一覧
+const kinds={'漢字':c=>c>='一'&&c<='鿿','ひらがな':c=>c>='ぁ'&&c<='ん','カタカナ':c=>c>='ァ'&&c<='ヴ'||c==='ー','記号':c=>!(c>='ぁ'&&c<='ヴ')&&!(c>='一'&&c<='鿿')&&c!=='ー'};
+const num=k=>GLYPHS.filter(g=>kinds[k](g[0])).length;
+$('count').textContent=`漢字${num('漢字')}字と、ひらがな・カタカナ・記号${GLYPHS.length-num('漢字')}字が入っています。`;
+$('kind').innerHTML=Object.keys(kinds).map((k,i)=>`<label><input type="radio" name="kind" value="${k}"${i?'':' checked'}>${k}</label>`).join('');
+const list=$('list');
+const show=()=>{
+  const k=document.querySelector('[name=kind]:checked').value;
+  list.innerHTML=GLYPHS.filter(g=>kinds[k](g[0])).map(g=>`<button type="button">${g[0]}</button>`).join('');
+};
+show(); $('kind').addEventListener('change',show);
+document.querySelectorAll('[name=lw]').forEach(r=>r.addEventListener('change',()=>list.classList.toggle('heavy',r.value==='900')));
+list.addEventListener('click',e=>{
+  const c=e.target.closest('button')?.textContent; if(!c)return;
+  steps(c,$('detail'));
+  $('about').textContent=(byChar.get(c)[1]?`「${c}」は、実物のビラの字と見くらべて形を決めました。`:`「${c}」は、実物と照合していません。部品と規則から推定した形です。`)+(ALT.includes(c)?'略字もあります。':'');
+  $('dlg').showModal();
+});
+$('close').onclick=()=>$('dlg').close();
+$('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
+
+write(); document.fonts.load('900 100px Geba','字').then(fit); document.fonts.ready.then(fit);
+}
+</script>
+</body>
+</html>
