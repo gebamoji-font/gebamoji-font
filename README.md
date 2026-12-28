@@ -9,7 +9,9 @@
 - `skeleton/a-type.txt` 骨格データ(A型 = 極太・角型)。書式はファイルの先頭を参照
 - `tools/build.py` 筆の規則とTTFの生成
 - `tools/proof.js` 実物と並べた校正画像の生成
-- `fonts/GebaProtoA.ttf` 試作フォント(50字と縦組み用の「ー」)
+- `fonts/GebaProtoA.ttf` 試作フォント(50字、縦組み用の「ー」、略字4字)
+- `skeleton/refs.tsv` 字形台帳(手本の字が、どの画像のどこにあるか)
+- `tools/compare.py` 台帳の実物と試作を1字ずつ並べる
 - `images/` 手本のビラ
 
 ![実物と試作の比較](proof/a-type.png)
@@ -39,15 +41,27 @@
 - 部品の中で別の部品も使えます(「働」→「動」→「力」)
 - 太らせるのは置いた後なので、縮小コピーのようには細りません(`PART_THIN` で調整)
 - `力[part]` のように書くと、部品専用の形になります。同じ字があれば、部品としてはこちらが優先されます
-- 部品で組んだ字は規則からの推定です。実物で確かめた字には `ref=` を付けています
+- 実物と照合した字には `ref=` を付けています。付いていない字は規則からの推定です
 
 ![部品から組み立てた字](proof/parts.png)
+
+## 略字
+
+実物にある略字を、OpenTypeの `ss01`(スタイルセット1)で切り替えられます。文字コードは変わりません。
+
+- 闘・開・間: 「門」を枠と点で書く形
+- 勝: 右側を「生」にした形
+
+## 実物との照合
+
+![実物(灰色)と試作(赤)](proof/compare.png)
 
 ## 使い方
 
 ```bash
 pip install fonttools shapely
 python3 tools/build.py
+python3 tools/compare.py   # 実物との照合画像。Pillow が必要
 node tools/proof.js   # 校正画像。Playwright が必要
 ```
 

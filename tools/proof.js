@@ -27,13 +27,14 @@ const html = `<meta charset=utf-8><style>${css}</style>
 </div>
 <div class=h>勇気ある行動を!<br>暴力に反対し民主的<br>ルールの確立を</div>`;
 const uses = [
-  ['力', '労勝助動働'], ['寸', '対団討闘'], ['門', '闘開間問'], ['石', '確砕破'],
+  ['力', '労勝助動働'], ['寸', '団討闘'], ['門', '闘開間問'], ['石', '砕破'],
   ['隹', '確権推'], ['亻', '働倒体'], ['刂', '利倒'], ['木', '体権'], ['口', '問結']];
 const slogans = ['団結勝利', '権力打倒', '暴力反対', '斗争勝利'];
 const parts = `<meta charset=utf-8><style>${css}
 .v{font-size:150px;margin-right:26px}.u{display:flex;align-items:center;gap:20px;font-family:G;font-size:84px;line-height:1.1}
 .u b{font:28px sans-serif;width:44px;color:#c00}</style>
 <div class=row>${slogans.map(t => `<div class=v>${t}！</div>`).join('')}</div>
+<div class=u style="margin-top:24px"><b>ss01</b>闘開間勝 → <span style="font-feature-settings:'ss01'">闘開間勝</span></div>
 <div style="columns:2;margin-top:24px">${uses.map(([p, t]) => `<div class=u><b>${p}</b>${t}</div>`).join('')}</div>`;
 (async () => {
   const b = await chromium.launch();

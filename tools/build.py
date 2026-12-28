@@ -63,6 +63,7 @@ class Glyph:
     char: str
     tag: str
     height: float
+    rise: float = RISE
     items: list = field(default_factory=list)  # Stroke または Ref
     strokes: list = field(default_factory=list)  # 部品を展開した後の画
 
@@ -77,7 +78,8 @@ def parse(path):
         try:
             if "h" in opts:
                 char, _, tag = tokens[0].partition("[")
-                glyphs.append(Glyph(char, tag.rstrip("]"), float(opts["h"])))
+                glyphs.append(Glyph(char, tag.rstrip("]"), float(opts["h"]),
+                                    float(opts.get("rise", RISE))))
                 continue
             if tokens[0][0] == "@":
                 x0, y0, x1, y1 = map(float, tokens[1].split(","))
@@ -142,7 +144,7 @@ def make_warp(glyph):
         x, y = p
         dx = WOBBLE * math.sin(y / 27 + ph[0]) + WOBBLE * 0.5 * math.sin(x / 19 + ph[1])
         dy = WOBBLE * math.sin(x / 31 + ph[2]) + WOBBLE * 0.5 * math.sin(y / 17 + ph[3])
-        return x + dx, y + dy - RISE * (x - 50)
+        return x + dx, y + dy - glyph.rise * (x - 50)
     return warp
 
 
@@ -322,7 +324,7 @@ def draw(shape, height):
 
 
 def build(src, dst):
-    order, cmap, vert = [".notdef", "space"], {32: "space", 0x3000: "space"}, []
+    order, cmap, subs = [".notdef", "space"], {32: "space", 0x3000: "space"}, {"vert": [], "ss01": []}
     empty = TTGlyphPen(None).glyph()
     outlines, hadv = {".notdef": empty, "space": empty}, {".notdef": 500, "space": 300}
     glyphs = parse(src)
@@ -335,8 +337,10 @@ def build(src, dst):
             sys.exit(f"{g.char} が重複しています")
         outlines[name], hadv[name] = draw(outline(g), g.height)
         order.append(name)
-        if g.tag == "vert":
-            vert.append((base, name))
+        if g.tag:
+            if g.tag not in subs:
+                sys.exit(f"{g.char}[{g.tag}]: 使える印は part / {' / '.join(subs)} です")
+            subs[g.tag].append((base, name))
         else:
             cmap[ord(g.char)] = name
             if g.char == "!":
@@ -360,11 +364,12 @@ def build(src, dst):
     # 日時を固定し、同じ入力なら同じファイルになるようにする
     fb.updateHead(created=3849984000, modified=3849984000)
     fb.font.recalcTimestamp = False
-    if vert:
-        rules = " ".join(f"sub {a} by {b};" for a, b in vert)
+    features = "".join(
+        f"feature {tag} {{ {' '.join(f'sub {a} by {b};' for a, b in pairs)} }} {tag};\n"
+        for tag, pairs in subs.items() if pairs)
+    if features:
         fb.addOpenTypeFeatures(
-            "languagesystem DFLT dflt; languagesystem kana dflt; languagesystem hani dflt;"
-            f"feature vert {{ {rules} }} vert;")
+            "languagesystem DFLT dflt; languagesystem kana dflt; languagesystem hani dflt;\n" + features)
     fb.save(dst)
     refs = [i.name for g in glyphs for i in g.items if isinstance(i, Ref)]
     print(f"{dst}: {len(order) - 2} 字形、部品 {len(set(refs))} 種を {len(refs)} か所で使用")
