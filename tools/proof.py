@@ -4,6 +4,7 @@
   proof/parts.png   部品から組み立てた字
   proof/kana.png    かな一式と文章の組み見本
   proof/kanji.png   漢字の組み見本(見出しの言葉)
+  proof/kanji-joyo.png 常用漢字の追加分
   proof/weights.png 標準と極太(実物の見出しと比較)
 
 使い方: python3 tools/proof.py [ラベル用の日本語フォント]
@@ -96,6 +97,8 @@ SCHOOL = ["春の遠足 秋の祭典", "学校の図書室で勉強", "理科の
           "北海道の湖と森林", "茨城 栃木 群馬 埼玉", "新潟 富山 石川 福井", "山梨 長野 岐阜 静岡", "滋賀 京都 大阪 兵庫",
           "奈良 和歌山 鳥取", "広島 香川 愛媛 徳島", "佐賀 熊本 鹿児島 沖縄", "父母と姉妹 夫妻", "犬 牛 馬 魚 虫 鳥",
           "歴史の授業 算数の問題", "音楽の時間 笛と歌", "夢と希望 努力の成果", "飛行機 船 列車の旅", "雨雲 台風 暴風 氷雪"]  # 教育漢字の追加分
+JOYO = ["不当な拘束を許すな", "粗暴な排除に抗議", "当局の怠慢を糾弾", "強硬な姿勢に抵抗", "賄賂を受け取る",
+        "秘密を暴露 偽りの合意", "闇の取引", "機関紙を頒布", "団結を維持し闘おう", "洪水 江戸 浜辺"]  # 常用漢字の追加分
 HEADS = ["学生大会議案書", "白紙撤回", "不当弾圧", "署名集中", "実力闘争", "学費値上げ", "絶対阻止"]
 LINES = ["政治処分を粉砕せよ！", "自治会臨時執行委員会", "五項目要求貫徹", "造反有理・革命必然", "全国学生総連合",
          "各戦線の隊列を強化", "新聞部室に侵入さる", "九月十日午後四時", "東京都内の全校で", "日本の農民と連帯",
@@ -126,6 +129,11 @@ def main():
     save("kanji-school", col(
         *[row(*[horizontal(t, size=130) for t in SCHOOL[i:i + 2]]) for i in range(0, len(SCHOOL), 2)],
         *[horizontal(added[i:i + 20], size=100) for i in range(0, len(added), 20)]))
+    added = "".join(re.findall(r"^(\S) h=", (ROOT / "skeleton/a-type-batch5.txt").read_text(encoding="utf-8"), re.M))
+    save("kanji-joyo", col(
+        *[row(*[horizontal(t, size=130) for t in JOYO[i:i + 2]]) for i in range(0, len(JOYO), 2)],
+        *[horizontal(added[i:i + 20], size=100) for i in range(0, len(added), 20)],
+        label("極太"), *[horizontal(added[i:i + 20], HEAVY, 100) for i in range(0, len(added), 20)]))
     save("weights", col(
         row(col(label("実物 …0615_p1"), original("12050040000615_p1", 155, 109, 715, 202, 1.3)),
             col(label("実物 …1061_p1"), original("12050040001061_p1", 230, 153, 545, 205, 1.3))),
