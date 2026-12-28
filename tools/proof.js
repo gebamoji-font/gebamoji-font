@@ -2,6 +2,7 @@
 //   proof/a-type.png  実物と試作の比較
 //   proof/parts.png   部品から組み立てた字
 //   proof/kanji.png   漢字の組み見本(見出しの言葉)
+//   proof/weights.png 標準と極太(実物の見出しと比較)
 //   proof/kana.png    かな一式と文章の組み見本
 // 使い方: node tools/proof.js   (要 playwright)
 const { chromium } = require('playwright');
@@ -9,6 +10,7 @@ const path = require('path');
 const root = path.resolve(__dirname, '..');
 const css = `
 @font-face{font-family:G;src:url("file://${root}/fonts/GebaProtoA.ttf")}
+@font-face{font-family:GH;src:url("file://${root}/fonts/GebaProtoA-Heavy.ttf")}
 body{margin:0;padding:24px;background:#fff;font:15px sans-serif;width:1100px}
 .row{display:flex;gap:28px;align-items:flex-start}
 .ref{overflow:hidden;position:relative;flex:none}
@@ -51,15 +53,22 @@ const kanji = `<meta charset=utf-8><style>${css}
 <div class=row style="flex-direction:row-reverse;justify-content:flex-end">${heads.map(t => `<div class=v>${t}</div>`).reverse().join('')}</div>
 <div class=t>${lines.join('<br>')}</div>
 <div class=t><b>ss01</b>学大戦 → <span style="font-feature-settings:'ss01'">学大戦</span></div>`;
+const weights = `<meta charset=utf-8><style>${css}
+.t{font-size:118px;line-height:1.25;white-space:nowrap}.r{font-family:G}.b{font-family:GH}</style>
+<div class=row><div><small>実物 …0615_p1</small>${ref('12050040000615_p1', 2000, 155, 109, 715, 202, .66)}</div>
+<div><small>実物 …1061_p1</small>${ref('12050040001061_p1', 2000, 230, 153, 545, 205, .66)}</div></div>
+<small>極太</small><div class="t b">不当弾圧 学費値上</div><small>標準</small><div class="t r">不当弾圧 学費値上</div>
+<div class=row style="margin-top:24px"><div><small>実物 …0480_p1</small>${ref('12050040000480_p1', 2000, 1744, 450, 145, 770, .8)}</div>
+${[['標準', 'G'], ['極太', 'GH']].map(([n, f]) => `<div><small>${n}</small><div class=v style="font-size:128px;font-family:${f}">定期学大</div></div><div><small>${n}</small><div class=v style="font-size:128px;font-family:${f}">闘争勝利！</div></div>`).join('')}</div>`;
 (async () => {
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1148, height: 800 }, deviceScaleFactor: 2 });
   const fs = require('fs'), tmp = path.join(require('os').tmpdir(), `geba-proof-${process.pid}.html`);
-  for (const [name, page] of [['a-type', html], ['parts', parts], ['kana', kana], ['kanji', kanji]]) {
+  for (const [name, page] of [['a-type', html], ['parts', parts], ['kana', kana], ['kanji', kanji], ['weights', weights]]) {
     fs.writeFileSync(tmp, page);
     await p.goto('file://' + tmp);
     await p.evaluate(() => document.fonts.ready);
-    if (!await p.evaluate(() => document.fonts.size === 1 && [...document.fonts].every(f => f.status === 'loaded')))
+    if (!await p.evaluate(() => [...document.fonts].every(f => f.status !== 'error') && [...document.fonts].some(f => f.status === 'loaded')))
       throw new Error('フォントを読み込めません');
     await p.screenshot({ path: path.join(root, `proof/${name}.png`), fullPage: true });
   }

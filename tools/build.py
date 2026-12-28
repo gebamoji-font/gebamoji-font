@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """骨格データ + 筆の規則 -> TTF
 
-使い方: python3 tools/build.py [骨格.txt ...] [出力.ttf]
+使い方: python3 tools/build.py            標準と極太の両方を fonts/ に作る
+        python3 tools/build.py Heavy      片方だけ作る
 必要:   pip install fonttools shapely
 """
 import math
@@ -11,21 +12,37 @@ from dataclasses import dataclass, field
 
 from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.ttGlyphPen import TTGlyphPen
-from shapely.geometry import Point, Polygon
+from shapely.geometry import LineString, Point, Polygon
 from shapely.geometry.polygon import orient
 from shapely.ops import unary_union
 
 # ---- 筆の規則(長さは骨格の単位。字幅 = 100)-------------------------------
-WIDTH = 15.0      # 基本の線幅
-MIN_WIDTH = 8.0   # 混んだ所でもこれより細くしない
-MIN_GAP = 5.0     # 平行な線の間に残す隙間
 RISE = 0.07       # 横画の右上がり(傾き)。縦画は垂直のまま
 PART_THIN = 0.35  # 部品を縮めたときの細り。0 = 細らない、1 = 縮小コピーと同じ
+CURVE_THIN = 0.7  # 曲線は、混んでいても基本の太さのこの割合までしか細らせない
+SHORT_THIN = 0.75 # 短い点の横を通る長い線も、この割合までしか細らせない
+TOUCH = 4.0       # 骨格がこれより近ければ、接している画と見なす
 FLARE = 0.06      # 1画の書き始めから終わりへの太り
 WOBBLE = 0.9      # 手書きのゆらぎの大きさ
 ROUND = 10.0      # 「r」を付けた角の丸み
 MIN_HOLE = 12.0   # これより小さい穴は埋める(面積)
 SOFT = 0.7        # インクのにじみで角が丸まる量
+
+
+@dataclass(frozen=True)
+class Brush:
+    """筆の太さ。骨格は共通で、これだけを替えて別の太さを作る。"""
+    width: float      # 基本の線幅
+    min_width: float  # 混んだ所でもこれより細くしない
+    min_gap: float    # 並んだ線の間に残す隙間
+    fit: float        # 太った分だけ字を縮め、上下の枠に収める
+
+
+# 名前: (筆, OS/2 の太さ, 出力)
+WEIGHTS = {
+    "Regular": (Brush(15.0, 7.0, 5.0, 1.0), 700, "fonts/GebaProtoA.ttf"),
+    "Heavy": (Brush(19.5, 8.0, 4.0, 0.97), 900, "fonts/GebaProtoA-Heavy.ttf"),
+}
 
 # ---- フォントの寸法 --------------------------------------------------------
 UPM, ASCENT, DESCENT = 1000, 880, -120
@@ -194,24 +211,35 @@ def split(stroke):
     return out
 
 
-def thin(seg, others, scale):
-    """混んだ所の細り: 最も近い平行線との間に MIN_GAP を残す線幅。"""
+def chords(run, is_line):
+    """混み具合を測るための線分。曲線は短い弦に分ける。"""
+    if is_line:
+        return [(run[0], run[-1])]
+    step = max(len(run) // 5, 1)
+    pts = run[:-1:step] + [run[-1]]
+    return [c for c in zip(pts, pts[1:]) if math.dist(*c) > 1]
+
+
+def thin(seg, others, scale, brush):
+    """混んだ所の細り: 最も近い平行線との間に min_gap を残す線幅。"""
     (ax, ay), (bx, by) = seg
     length = math.dist(*seg)
     ux, uy = (bx - ax) / length, (by - ay) / length
-    width = WIDTH * min(scale, 1) ** PART_THIN
+    width = base = brush.width * min(scale, 1) ** PART_THIN
     for c, d in others:
         ol = math.dist(c, d)
         if abs(ux * (d[1] - c[1]) - uy * (d[0] - c[0])) / ol > 0.3:
             continue  # 平行でない
         s, e = sorted((p[0] - ax) * ux + (p[1] - ay) * uy for p in (c, d))
-        if min(e, length) - max(s, 0) < 0.3 * min(length, ol):
+        side = min(e, length) - max(s, 0)  # 並んでいる長さ
+        if side < 0.3 * min(length, ol):
             continue  # 並んでいない
         mx, my = lerp(c, d, 0.5)
         dist = abs(-(mx - ax) * uy + (my - ay) * ux)
         if dist > 3:
-            width = min(width, dist - MIN_GAP)
-    return max(width, MIN_WIDTH)
+            # 短い点が横にあるだけなら、長い線はあまり細らせない
+            width = min(width, max(dist - brush.min_gap, base * SHORT_THIN if side < 0.3 * length else 0))
+    return max(width, brush.min_width)
 
 
 def offset(pts, i, w):
@@ -265,21 +293,26 @@ def round_nodes(stroke):
     return Stroke(nodes, stroke.width, stroke.cap, stroke.scale)
 
 
-def outline(glyph):
+def outline(glyph, brush):
     """1字分の輪郭(shapely、骨格の単位、y は下向き)。"""
     warp = make_warp(glyph)
     # 細りは「r」を弧に置き換える前の直線で測る
-    straight = [(run[0], run[-1]) for s in glyph.strokes for run, is_line in split(s) if is_line]
+    marks = [(i, is_line, c) for i, s in enumerate(glyph.strokes)
+             for run, is_line in split(s) for c in chords(run, is_line)]
+    # 枝分かれや交差の付け根は「並んだ線」ではないので、曲線がからむときは接する画と比べない
+    paths = [LineString([p for run, _ in split(s) for p in run]) for s in glyph.strokes]
+    touch = [[a.distance(b) < TOUCH for b in paths] for a in paths]
     shapes = []
-    for stroke in glyph.strokes:
+    for no, stroke in enumerate(glyph.strokes):
         s = round_nodes(stroke)
         runs = split(s)
         widths = []
         for run, is_line in runs:
-            seg = (run[0], run[-1])
-            widths.append(thin(seg, [o for o in straight if o != seg], s.scale) if is_line else None)
-        known = [w for w in widths if w]
-        widths = [w or (min(known) if known else WIDTH * min(s.scale, 1) ** PART_THIN) for w in widths]
+            base = brush.width * min(s.scale, 1) ** PART_THIN
+            near = [o for i, line, o in marks if o != (run[0], run[-1])
+                    and ((line and is_line) or not touch[no][i])]
+            width = min((thin(c, near, s.scale, brush) for c in chords(run, is_line)), default=base)
+            widths.append(width if is_line else max(width, base * CURVE_THIN))
         runs = [[warp(p) for p in run] for run, _ in runs]
         if stroke.width:
             if stroke.cap == "round":  # しずく形: 両端の円を包む
@@ -288,12 +321,16 @@ def outline(glyph):
             else:
                 shapes.append(ribbon(runs[0], *stroke.width))
             continue
+        corners = [n for n in s.nodes[1:-1] if not n.smooth]
         for i, (run, w) in enumerate(zip(runs, widths)):
-            f = FLARE if len(runs) == 1 else 0
-            shapes.append(ribbon(run, w * (1 - f), w * (1 + f)))
+            if 0 < i < len(runs) - 1 and corners[i - 1].rounded and corners[i].rounded:
+                w = widths[i] = min(widths[i - 1], widths[i + 1])  # 丸い角は、前後の線をなめらかにつなぐ
+                shapes.append(ribbon(run, widths[i - 1], widths[i + 1]))
+            else:
+                f = FLARE if len(runs) == 1 else 0
+                shapes.append(ribbon(run, w * (1 - f), w * (1 + f)))
             if i:
-                node = [n for n in s.nodes[1:-1] if not n.smooth][i - 1]
-                shapes.append(corner(runs[i - 1], run, widths[i - 1], w, node.rounded))
+                shapes.append(corner(runs[i - 1], run, widths[i - 1], w, corners[i - 1].rounded))
     shape = unary_union(shapes)
     shape = shape.buffer(-SOFT).buffer(2 * SOFT).buffer(-SOFT)
     # 線の重なりでできた、ごく小さい穴はつぶす
@@ -302,7 +339,7 @@ def outline(glyph):
         for p in getattr(shape, "geoms", [shape])])
 
 
-def draw(shape, height, adv):
+def draw(shape, height, adv, scale):
     """shapely -> TrueType。横組みでは em の中央に置く。"""
     x0, _, x1, _ = (0, 0, adv, 0) if adv else shape.bounds
     mid = (ASCENT + DESCENT) / 2
@@ -310,8 +347,8 @@ def draw(shape, height, adv):
     polys = getattr(shape, "geoms", [shape])
     for poly in polys:
         poly = orient(Polygon(
-            [((x - x0) * SCALE + SIDE, mid + (height / 2 - y) * SCALE) for x, y in poly.exterior.coords],
-            [[((x - x0) * SCALE + SIDE, mid + (height / 2 - y) * SCALE) for x, y in r.coords] for r in poly.interiors],
+            [((x - x0) * scale + SIDE, mid + (height / 2 - y) * scale) for x, y in poly.exterior.coords],
+            [[((x - x0) * scale + SIDE, mid + (height / 2 - y) * scale) for x, y in r.coords] for r in poly.interiors],
         ).simplify(0.6), -1)
         for ring in (poly.exterior, *poly.interiors):
             pts = [(round(x), round(y)) for x, y in ring.coords[:-1]]
@@ -322,14 +359,15 @@ def draw(shape, height, adv):
             for p in pts[1:]:
                 pen.lineTo(p)
             pen.closePath()
-    return pen.glyph(), round((x1 - x0) * SCALE + 2 * SIDE)
+    return pen.glyph(), round((x1 - x0) * scale + 2 * SIDE)
 
 
 TWINS = {"!": "！", "？": "?"}  # 全角と半角で同じ字形を使う
 SOURCES = ["skeleton/a-type.txt", "skeleton/a-type-kana.txt", "skeleton/a-type-kanji.txt"]
 
 
-def build(src, dst):
+def build(src, dst, style="Regular"):
+    brush, weight, _ = WEIGHTS[style]
     order, cmap, subs = [".notdef", "space"], {32: "space", 0x3000: "space"}, {"vert": [], "ss01": []}
     empty = TTGlyphPen(None).glyph()
     outlines, hadv = {".notdef": empty, "space": empty}, {".notdef": 500, "space": 300}
@@ -341,7 +379,7 @@ def build(src, dst):
         name = f"{base}.{g.tag}" if g.tag else base
         if name in outlines:
             sys.exit(f"{g.char} が重複しています")
-        outlines[name], hadv[name] = draw(outline(g), g.height, g.adv)
+        outlines[name], hadv[name] = draw(outline(g, brush), g.height, g.adv, SCALE * brush.fit)
         order.append(name)
         if g.tag:
             if g.tag not in subs:
@@ -363,9 +401,15 @@ def build(src, dst):
         n: (glyf[n].yMax - glyf[n].yMin + VGAP, VGAP // 2) if glyf[n].numberOfContours else (300, 0)
         for n in order})
     fb.setupVerticalHeader(ascent=500, descent=-500)
-    fb.setupNameTable({"familyName": "Geba Proto A", "styleName": "Regular"})
+    family = "Geba Proto A"
+    names = {"familyName": family, "styleName": style}
+    if style != "Regular":  # 標準・太字以外は、古いソフト向けに別書体としても名乗る
+        names = {"familyName": f"{family} {style}", "styleName": "Regular",
+                 "typographicFamily": family, "typographicSubfamily": style}
+    names |= {"fullName": f"{family} {style}", "psName": f"GebaProtoA-{style}"}
+    fb.setupNameTable(names)
     fb.setupOS2(sTypoAscender=ASCENT, sTypoDescender=DESCENT, usWinAscent=ASCENT,
-                usWinDescent=-DESCENT, usWeightClass=900)
+                usWinDescent=-DESCENT, usWeightClass=weight)
     fb.setupPost()
     # 日時を固定し、同じ入力なら同じファイルになるようにする
     fb.updateHead(created=3849984000, modified=3849984000)
@@ -382,6 +426,7 @@ def build(src, dst):
 
 
 if __name__ == "__main__":
-    args = sys.argv[1:]
-    out = args.pop() if args and args[-1].endswith(".ttf") else "fonts/GebaProtoA.ttf"
-    build(args or SOURCES, out)
+    for name in sys.argv[1:] or WEIGHTS:
+        if name not in WEIGHTS:
+            sys.exit(f"太さは {' / '.join(WEIGHTS)} のどれかです: {name}")
+        build(SOURCES, WEIGHTS[name][2], name)

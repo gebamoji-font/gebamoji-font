@@ -11,7 +11,7 @@
 - `skeleton/a-type-kana.txt` かなと記号の骨格データ。濁音・小書きは清音を部品にして組む
 - `tools/build.py` 筆の規則とTTFの生成
 - `tools/proof.js` 実物と並べた校正画像の生成
-- `fonts/GebaProtoA.ttf` 試作フォント(漢字139字、ひらがな・カタカナ一式、記号。略字7字と縦組み用の字形を含む)
+- `fonts/GebaProtoA.ttf`(標準) `fonts/GebaProtoA-Heavy.ttf`(極太) 試作フォント(漢字139字、ひらがな・カタカナ一式、記号。略字7字と縦組み用の字形を含む)
 - `skeleton/refs.tsv` 字形台帳(手本の字が、どの画像のどこにあるか)
 - `tools/compare.py` 台帳の実物と試作を1字ずつ並べる
 - `images/` 手本のビラ
@@ -22,11 +22,20 @@
 
 | 規則 | 実物での観察 | `build.py` の値 |
 |---|---|---|
-| 線幅 | ほぼ一定。端は直角に切れる | `WIDTH` |
-| 混んだ所の細り | 平行線の間にわずかな隙間を残す | `MIN_WIDTH` `MIN_GAP` |
+| 線幅 | ほぼ一定。端は直角に切れる | `Brush.width` |
+| 混んだ所の細り | 並んだ線の間にわずかな隙間を残す。曲線も対象 | `Brush.min_width` `Brush.min_gap` `CURVE_THIN` `SHORT_THIN` |
 | 右上がり | 横画だけが上がり、縦画は垂直 | `RISE` |
 | ゆらぎ | 線がわずかに曲がる | `WOBBLE` `FLARE` |
 | 縦の送り | 字ごとに高さが違い、上下がほぼ接する | 骨格の `h=` と `VGAP` |
+
+## 太さ
+
+骨格は共通で、筆だけを替えて2種類を作ります(`build.py` の `WEIGHTS`)。
+
+- **標準**: 照合した漢字117点の、線幅と黒みの中央値に近い太さ
+- **極太**: 「不当弾圧」「学費値上げ」のような、特に太い見出しに近い太さ
+
+![標準と極太](proof/weights.png)
 
 ## 部品
 
@@ -79,7 +88,7 @@
 
 ```bash
 pip install fonttools shapely
-python3 tools/build.py
+python3 tools/build.py         # 標準と極太を両方作る
 python3 tools/compare.py   # 実物との照合画像。Pillow が必要
 node tools/proof.js   # 校正画像。Playwright が必要
 ```
