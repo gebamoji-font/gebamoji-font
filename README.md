@@ -18,6 +18,7 @@
 - `tools/proof.py` 実物と並べた校正画像の生成(`tools/proof.js` は、ブラウザで作る以前のもの)
 - `fonts/GebaProtoA.ttf`(標準) `fonts/GebaProtoA-Heavy.ttf`(極太) 試作フォント(漢字1,117字、ひらがな・カタカナ一式、数字、記号。略字8字と縦組み用の字形を含む)
 - `skeleton/refs.tsv` 字形台帳(手本の字が、どの画像のどこにあるか)
+- `skeleton/worklist.tsv` 見出しに実物があり、まだ照合していない字の一覧
 - `tools/compare.py` 台帳の実物と試作を1字ずつ並べる。横書きの見出しも並べる
 - `tools/check.py` 字の高さ、太さ、つぶれを数える
 - `images/` 手本のビラ
@@ -139,4 +140,4 @@ python3 tools/proof.py     # 校正画像。Pillow(raqm つき)が必要
 
 ## 出典
 
-手本の画像: 東北大学史料館「長い1960年代」デジタルアーカイブ(CC BY)、秋山義和収集学生運動ビラ集(CC BY 4.0)。詳細は `CREDITS.txt` を参照。
+手本の画像: 東北大学史料館「長い1960年代」デジタルアーカイブ(CC BY)、秋山義和収集学生運動ビラ集(CC BY 4.0)、吉田哲雄氏収集 東北大学学生運動関係資料(CC BY 4.0)、杉山晃一収集学生運動関係資料(CC0)。詳細は `CREDITS.txt` を参照。
