@@ -605,8 +605,9 @@ def shape_glyph(job):
     return draw(shape, height, 0, size, side), plain
 
 
-TWINS = {"!": "！", "？": "?"}  # 全角と半角で同じ字形を使う
-SOURCES = ["skeleton/a-type.txt", "skeleton/a-type-kana.txt", "skeleton/a-type-kanji.txt"]
+TWINS = {"!": "！", "？": "?", **{str(n): chr(0xFF10 + n) for n in range(10)}}  # 全角と半角で同じ字形を使う
+SOURCES = ["skeleton/a-type.txt", "skeleton/a-type-kana.txt", "skeleton/a-type-kanji.txt",
+           "skeleton/a-type-batch1.txt"]
 
 
 def build(src, dst, style="Regular"):

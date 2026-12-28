@@ -179,7 +179,7 @@ footer p{max-width:52em}
 <script>
 {
 const $=id=>document.getElementById(id), byChar=new Map(GLYPHS.map(g=>[g[0],g]));
-const has=c=>byChar.has(c)||' 　\n!?！？'.includes(c);
+const has=c=>byChar.has(c)||' 　\n!?！？０１２３４５６７８９'.includes(c);
 
 // 看板: 枠いっぱいに収まる大きさにする
 const board=$('board'), text=$('text'), input=$('input'), form=$('form');
@@ -214,9 +214,9 @@ const steps=(c,box)=>{
 steps('闘',$('steps'));
 
 // 一覧
-const kinds={'漢字':c=>c>='一'&&c<='鿿','ひらがな':c=>c>='ぁ'&&c<='ん','カタカナ':c=>c>='ァ'&&c<='ヴ'||c==='ー','記号':c=>!(c>='ぁ'&&c<='ヴ')&&!(c>='一'&&c<='鿿')&&c!=='ー'};
+const kinds={'漢字':c=>c>='一'&&c<='鿿','ひらがな':c=>c>='ぁ'&&c<='ん','カタカナ':c=>c>='ァ'&&c<='ヴ'||c==='ー','数字':c=>c>='0'&&c<='9','記号':c=>!(c>='ぁ'&&c<='ヴ')&&!(c>='一'&&c<='鿿')&&!(c>='0'&&c<='9')&&c!=='ー'};
 const num=k=>GLYPHS.filter(g=>kinds[k](g[0])).length;
-$('count').textContent=`漢字${num('漢字')}字と、ひらがな・カタカナ・記号${GLYPHS.length-num('漢字')}字が入っています。`;
+$('count').textContent=`漢字${num('漢字')}字と、ひらがな・カタカナ・数字・記号${GLYPHS.length-num('漢字')}字が入っています。`;
 $('kind').innerHTML=Object.keys(kinds).map((k,i)=>`<label><input type="radio" name="kind" value="${k}"${i?'':' checked'}>${k}</label>`).join('');
 const list=$('list');
 const show=()=>{
