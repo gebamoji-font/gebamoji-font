@@ -129,7 +129,9 @@ def main():
     save("kanji-school", col(
         *[row(*[horizontal(t, size=130) for t in SCHOOL[i:i + 2]]) for i in range(0, len(SCHOOL), 2)],
         *[horizontal(added[i:i + 20], size=100) for i in range(0, len(added), 20)]))
-    added = "".join(re.findall(r"^(\S) h=", (ROOT / "skeleton/a-type-batch5.txt").read_text(encoding="utf-8"), re.M))
+    added = "".join(c for f in ("batch5", "batch6", "batch7")
+                    for c in re.findall(r"^(\S) h=", (ROOT / f"skeleton/a-type-{f}.txt").read_text(encoding="utf-8"), re.M)
+                    if "一" <= c <= "鿿")
     save("kanji-joyo", col(
         *[row(*[horizontal(t, size=130) for t in JOYO[i:i + 2]]) for i in range(0, len(JOYO), 2)],
         *[horizontal(added[i:i + 20], size=100) for i in range(0, len(added), 20)],

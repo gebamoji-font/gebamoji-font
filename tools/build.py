@@ -171,11 +171,15 @@ def place(strokes, box):
     xs = [n.x for s in strokes for n in s.nodes]
     ys = [n.y for s in strokes for n in s.nodes]
     x0, y0 = min(xs), min(ys)
-    sx = (box[2] - box[0]) / (max(xs) - x0)
-    sy = (box[3] - box[1]) / (max(ys) - y0)
-    k = math.sqrt(sx * sy)
+    # 一 のように幅か高さのない部品は、その向きでは伸縮せず、範囲の中央に置く
+    sx = (box[2] - box[0]) / (max(xs) - x0) if max(xs) > x0 else None
+    sy = (box[3] - box[1]) / (max(ys) - y0) if max(ys) > y0 else None
+    k = math.sqrt((sx or sy) * (sy or sx))
+    bx = box[0] if sx else (box[0] + box[2]) / 2
+    by = box[1] if sy else (box[1] + box[3]) / 2
+    sx, sy = sx or 0, sy or 0
     return [
-        Stroke([Node(box[0] + (n.x - x0) * sx, box[1] + (n.y - y0) * sy, n.smooth, n.rounded)
+        Stroke([Node(bx + (n.x - x0) * sx, by + (n.y - y0) * sy, n.smooth, n.rounded)
                 for n in s.nodes],
                tuple(w * k for w in s.width) if s.width else None, s.cap, s.scale * k)
         for s in strokes]
@@ -611,7 +615,8 @@ TWINS = {"!": "！", "？": "?", **{str(n): chr(0xFF10 + n) for n in range(10)}}
 SOURCES = ["skeleton/a-type.txt", "skeleton/a-type-kana.txt", "skeleton/a-type-kanji.txt",
            "skeleton/a-type-batch1.txt", "skeleton/a-type-batch2.txt",
            "skeleton/a-type-batch3.txt", "skeleton/a-type-batch4.txt",
-           "skeleton/a-type-batch5.txt"]
+           "skeleton/a-type-batch5.txt", "skeleton/a-type-batch6.txt",
+           "skeleton/a-type-batch7.txt"]
 
 
 def build(src, dst, style="Regular"):
