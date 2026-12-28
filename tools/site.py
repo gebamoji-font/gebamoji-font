@@ -38,7 +38,6 @@ def path(shape, x0, height, side):
 
 def main():
     brush = B.WEIGHTS["Regular"][0]
-    line = replace(brush, width=3, min_width=3, min_gap=0)
     rows, alt = [], ""
     # 実物と照合した字には、骨格の見出しに ref= が付いている
     text = "".join((ROOT / f).read_text(encoding="utf-8") for f in B.SOURCES)
@@ -48,8 +47,12 @@ def main():
             alt += g.char
         if g.tag:
             continue
-        x0 = 0 if g.adv else B.outline(g, brush).bounds[0]
-        rows.append([g.char, int(g.char in matched), path(B.outline(g, line), x0, g.height, brush.side)])
+        pen, shape, height = brush, B.outline(g, brush), g.height
+        if B.fits_line(g.char):  # 一覧は横組み用の字形で出す
+            g, pen, shape, height = B.line_form(g, brush, shape)
+        line = replace(pen, width=3, min_width=3, min_gap=0)
+        rows.append([g.char, int(g.char in matched),
+                     path(B.outline(g, line), 0 if g.adv else shape.bounds[0], height, brush.side)])
     # 記号、ひらがな、カタカナ、漢字の順
     rows.sort(key=lambda r: ("ぁ" <= r[0] <= "ヺ") + 2 * ("一" <= r[0] <= "鿿"))
     (ROOT / "site/glyphs.js").write_text(

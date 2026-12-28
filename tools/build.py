@@ -8,7 +8,8 @@
 import math
 import sys
 import zlib
-from dataclasses import dataclass, field
+from concurrent.futures import ProcessPoolExecutor
+from dataclasses import dataclass, field, replace
 
 from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.ttGlyphPen import TTGlyphPen
@@ -18,13 +19,15 @@ from shapely.geometry.polygon import orient
 from shapely.ops import polygonize, unary_union
 
 # ---- 筆の規則(長さは骨格の単位。字幅 = 100)-------------------------------
-RISE = 0.07       # 横画の右上がり(傾き)。縦画は垂直のまま
+RISE = 0.03       # 横画の右上がり(傾き)。縦画は垂直のまま。ビラ16枚の中央値が約0.03
 PART_THIN = 0.35  # 部品を縮めたときの細り。0 = 細らない、1 = 縮小コピーと同じ
 CURVE_THIN = 0.7  # 曲線は、混んでいても基本の太さのこの割合までしか細らせない
 LOOP_FILL = 1.3   # 小さな輪の線幅の上限(輪の半径に対する割合)
+SLIVER = 0.5      # 半径がこれ以下の輪は、輪と見なさない
 LOOP_THIN = 0.55  # ただし、基本の太さのこの割合より細くはしない
 SHORT_THIN = 0.75 # 短い点の横を通る長い線も、この割合までしか細らせない
 EVEN = 1.2        # 1字の中の、いちばん太い線と細い線の比の上限
+CROWD = 1.4       # 混んだ字を太らせる上限(細い所の線幅に対する倍率)。これ以上太らせると、すき間が埋まる
 TOUCH = 4.0       # 骨格がこれより近ければ、接している画と見なす
 FLARE = 0.06      # 1画の書き始めから終わりへの太り
 WOBBLE = 0.9      # 手書きのゆらぎの大きさ
@@ -32,7 +35,7 @@ CURVE_EASE = 5.0  # 曲線をなめらかにならす範囲
 STUB = 3.5        # 交わる線からの、これより短いはみ出しは切りそろえる
 POKE = 7.0        # 突き抜けるなら、少なくともこれだけは出す
 REACH = 1.0       # 相手の線にこれだけ届いていない端は、のばしてつなぐ
-HOOK = 0.15       # はねの上がり(横に対する縦)。実物のはねは平ら
+HOOK = 0.03       # はねの上がり(横に対する縦)。右上がりと打ち消し合って、水平になる
 ROUND = 10.0      # 「r」を付けた角の丸み
 MIN_HOLE = 12.0   # これより小さい穴は埋める(面積)
 SOFT = 0.7        # インクのにじみで角が丸まる量
@@ -46,21 +49,31 @@ class Brush:
     min_gap: float    # 並んだ線の間に残す隙間
     wide: float       # 字幅の倍率。骨格だけを横に広げ、線の太さは変えない
     side: float       # 横組みの左右の空き(フォント単位)
-    even: float       # 混んだ字でも、太い線は基本の太さのこの割合より細くしない
+    even: float       # 字ごとの太さの差を縮めるため、混んだ字もこの割合(基本の太さに対する)まで太らせる
+    least: float      # とても混んだ字でも、太い線は基本の太さのこの割合より細くしない
     even_at: float    # 細いほうから数えて、画の長さのこの割合にあたる線幅を、字全体の太さの基準にする
     fit: float        # 太った分だけ字を縮め、上下の枠に収める
+    hwide: float      # 横組みの漢字の字幅の倍率(wide の代わりに使う)
+    kana: float       # 横組みのかなの倍率。漢字と同じ大きさに見えるようにする
 
 
 # 名前: (筆, OS/2 の太さ, 出力)
 WEIGHTS = {
-    "Regular": (Brush(15.0, 7.0, 5.0, 1.0, 18, 0.78, 0.27, 1.0), 700, "fonts/GebaProtoA.ttf"),
-    "Heavy": (Brush(21.0, 8.0, 4.0, 1.25, 12, 0.7, 0.2, 0.96), 900, "fonts/GebaProtoA-Heavy.ttf"),
+    "Regular": (Brush(15.0, 7.0, 5.0, 1.0, 18, 0.93, 0.8, 0.27, 1.0, 1.1, 1.2), 700, "fonts/GebaProtoA.ttf"),
+    "Heavy": (Brush(21.0, 8.0, 4.0, 1.25, 12, 0.8, 0.7, 0.2, 0.96, 1.25, 1.14), 900, "fonts/GebaProtoA-Heavy.ttf"),
 }
 
 # ---- フォントの寸法 --------------------------------------------------------
 UPM, ASCENT, DESCENT = 1000, 880, -120
 SCALE = 6.2       # 骨格 1 単位 = 6.2 フォント単位
 VGAP = 10         # 縦組みの字間
+
+# ---- 横組みのそろえ方 ------------------------------------------------------
+# 骨格の高さは字ごとに違い、縦組みではそのまま使う(実物どおり)。
+# 横組みの実物は上下がそろうので、横組み用の字形は高さを合わせて別に作る。
+LINE = 880        # 横組みの漢字の高さ(フォント単位)
+GROW = 1.25       # 低い字(口・日など)を伸ばす倍率の上限
+KANA_MAX = 1.08   # 濁点などで高くなるかなの上限(LINE に対する割合)
 
 
 @dataclass
@@ -94,6 +107,7 @@ class Glyph:
     height: float
     rise: float = RISE
     adv: float = 0  # 0 = 字の実際の幅で送る。それ以外は固定幅(位置も保つ)
+    grow: float = 1  # 横組み用に骨格を伸ばした率。端のはみ出しも同じだけ大きく見込む
     items: list = field(default_factory=list)  # Stroke または Ref
     strokes: list = field(default_factory=list)  # 部品を展開した後の画
 
@@ -244,7 +258,7 @@ def chords(run, is_line):
     return [c for c in zip(pts, pts[1:]) if math.dist(*c) > 1]
 
 
-def thin(seg, others, scale, brush):
+def thin(seg, others, scale, brush, grow=1):
     """混んだ所の細り: 最も近い平行線との間に min_gap を残す線幅。"""
     (ax, ay), (bx, by) = seg
     length = math.dist(*seg)
@@ -262,7 +276,7 @@ def thin(seg, others, scale, brush):
             continue  # 並んでいない
         mx, my = lerp(c, d, 0.5)
         dist = abs(-(mx - ax) * uy + (my - ay) * ux)
-        if dist > 3:
+        if dist > 3 * grow:  # これより近ければ、同じ所を通る線と見なす
             # 短い点が横にあるだけなら、長い線はあまり細らせない
             width = min(width, max(dist - brush.min_gap, base * SHORT_THIN if side < 0.3 * length else 0))
     return max(width, brush.min_width)
@@ -344,7 +358,7 @@ def move_end(run, end, dist):
     return pts if end else pts[::-1]
 
 
-def tidy(lines):
+def tidy(lines, grow=1):
     """線の端を、交わる相手に合わせて整える。
 
     lines: [(区切った線のリスト, 線幅のリスト)]。中身を書き換える。
@@ -374,22 +388,22 @@ def tidy(lines):
                 qx, qy = a[0] - tip[0], a[1] - tip[1]
                 d = (qx * vy - qy * vx) / sin      # 端から相手の線までの距離(手前なら正)
                 at = (qx * uy - qy * ux) / sin     # 相手の線の上での位置
-                before = w / 2 + REACH if first else 0.01
-                after = w / 2 + REACH if last else 0.01
+                before = w / 2 + REACH * grow if first else 0.01
+                after = w / 2 + REACH * grow if last else 0.01
                 half = bw / 2 / abs(sin)
-                if not (-before <= at <= size + after and -half - POKE < d <= half + REACH):
+                if not (-before <= at <= size + after and -half - POKE < d <= half + REACH * grow):
                     continue
                 if best is None or (abs(sin) < 0.85, abs(d)) < (best[3] < 0.85, abs(best[0])):  # 直角に近い相手を優先
                     cross = (tip[0] + ux * d, tip[1] + uy * d)
                     ends = lines[bi][0][0][0], lines[bi][0][-1][-1]
                     e = min((0, 1), key=lambda k: math.dist(cross, ends[k]))
-                    side = (bi, e) if math.dist(cross, ends[e]) < w / 2 + STUB else None
+                    side = (bi, e) if math.dist(cross, ends[e]) / grow < w / 2 + STUB else None
                     best = (d, half, side, abs(sin))
             if best:
                 found[i, end] = best
     joints = []
     for (i, end), (d, half, side, sin) in found.items():
-        poke = -d - half
+        poke = -d / grow - half  # 伸ばす前の骨格でのはみ出しで見る
         if d < 0 and sin < 0.85:
             continue  # 斜めに抜ける払いは切らない
         if -d > 0.3 * sum(math.dist(r[0], r[-1]) for r in lines[i][0]):
@@ -398,7 +412,7 @@ def tidy(lines):
             continue  # 折れ線の端の区間も、まるごとは切らない
         if poke > STUB:
             d = max(POKE - poke, 0)  # 突き抜ける線は、はっきり出す
-        elif side in found and found[side][2] == (i, end) and -found[side][0] - found[side][1] <= STUB:
+        elif side in found and found[side][2] == (i, end) and -found[side][0] / grow - found[side][1] <= STUB:
             if (side, (i, end)) not in joints:
                 joints.append(((i, end), side))
         runs = lines[i][0]
@@ -420,7 +434,7 @@ def even(lines, brush):
             break
     else:
         return 0, math.inf
-    high = max(low * EVEN, brush.width * brush.even)
+    high = max(low * EVEN, min(brush.width * brush.even, low * CROWD), brush.width * brush.least)
     for _, widths in lines:
         widths[:] = [min(max(w, high / EVEN), high) for w in widths]
     return high / EVEN, high
@@ -446,6 +460,7 @@ def round_nodes(stroke):
 def outline(glyph, brush):
     """1字分の輪郭(shapely、骨格の単位、y は下向き)。"""
     warp = make_warp(glyph, 50 * brush.wide)
+    grow = max(glyph.grow, 1)  # 骨格を伸ばした分、「近い」と見なす距離も広げる
     strokes = [flatten_hook(widen(s, brush.wide), brush) for s in glyph.strokes]
     # 細りは「r」を弧に置き換える前の直線で測る
     marks = [(i, is_line, c) for i, s in enumerate(strokes)
@@ -453,8 +468,9 @@ def outline(glyph, brush):
     # 枝分かれや交差の付け根は「並んだ線」ではないので、曲線がからむときは接する画と比べない
     paths = [LineString([p for run, _ in split(s) for p in run]) for s in strokes]
     narrow = [scale(p, 1 / brush.wide, 1, origin=(0, 0)) for p in paths]  # 接しているかは、広げる前の骨格で見る
-    touch = [[a.distance(b) < TOUCH for b in narrow] for a in narrow]
+    touch = [[a.distance(b) < TOUCH * grow for b in narrow] for a in narrow]
     faces = [(f, 2 * f.area / f.length) for f in polygonize(unary_union(paths))]
+    faces = [(f, r) for f, r in faces if r > SLIVER]  # 線が折り返す所にできる、すき間のない輪は数えない
     shapes, lines = [], []
     for no, stroke in enumerate(strokes):
         s = round_nodes(stroke)
@@ -464,7 +480,7 @@ def outline(glyph, brush):
             base = brush.width * min(s.scale, 1) ** PART_THIN
             near = [o for i, line, o in marks if o != (run[0], run[-1])
                     and ((line and is_line) or not touch[no][i])]
-            width = min((thin(c, near, s.scale, brush) for c in chords(run, is_line)), default=base)
+            width = min((thin(c, near, s.scale, brush, grow) for c in chords(run, is_line)), default=base)
             if not is_line:  # 曲線が囲む小さな輪は、中が埋まらない太さにとどめる
                 path = LineString(run)
                 rooms = [r * LOOP_FILL for f, r in faces
@@ -474,7 +490,7 @@ def outline(glyph, brush):
         lines.append(([run for run, _ in runs], widths))
     plain = [i for i, s in enumerate(strokes) if not s.width and s.cap != "ring"]
     low, high = even([lines[i] for i in plain], brush)
-    joints = tidy([lines[i] for i in plain])
+    joints = tidy([lines[i] for i in plain], grow)
     for s, (runs, widths) in zip(strokes, lines):
         s = round_nodes(s)
         runs = [[warp(p) for p in run] for run in runs]
@@ -539,25 +555,81 @@ def draw(shape, height, adv, scale, side):
     return pen.glyph(), round((x1 - x0) * scale + 2 * side)
 
 
+def is_kanji(char):
+    return "一" <= char <= "鿿"
+
+
+def fits_line(char):
+    """横組み用の字形を別に作る字か。句読点・かぎかっこ・「ー」は縦横で共通の大きさにする。"""
+    return is_kanji(char) or "ぁ" <= char <= "ヺ" or char in "!？"
+
+
+def resize(glyph, kx, ky):
+    """骨格を伸縮する。線の太さは後から付くので変わらない。"""
+    strokes = [replace(s, nodes=[replace(n, x=n.x * kx, y=n.y * ky) for n in s.nodes],
+                       width=s.width and tuple(w * ky for w in s.width)) for s in glyph.strokes]
+    return replace(glyph, height=glyph.height * ky, strokes=strokes, grow=max(kx, ky))
+
+
+def line_form(glyph, brush, natural):
+    """横組み用の字形。漢字は高さを LINE にそろえ、かなは形を保って漢字と同じ大きさにする。
+
+    natural: 骨格どおりの輪郭。戻り値: (伸縮した字, 筆, 輪郭, 高さ)
+    """
+    target = LINE / (SCALE * brush.fit)
+    _, y0, _, y1 = natural.bounds
+    if is_kanji(glyph.char):
+        brush = replace(brush, wide=brush.hwide)
+        ys = [n.y for s in glyph.strokes for n in s.nodes]
+        span = max(ys) - min(ys)
+        # 線の太さは伸び縮みしないので、骨格だけで高さの差を埋める
+        k = min(1 + (target - (y1 - y0)) / span, GROW) if span > 20 else 1
+        glyph, centered = resize(glyph, 1, k), True
+    else:
+        k = min(brush.kana, target * KANA_MAX / (y1 - y0))
+        glyph, centered = resize(glyph, k, k), k < brush.kana  # 縮めたときだけ中央へ。ほかは骨格の位置を保つ
+    shape = outline(glyph, brush)
+    # 高さの半分が em の中央に来る。輪郭の中央を合わせたいときは、上下の端の和を高さとする
+    return glyph, brush, shape, shape.bounds[1] + shape.bounds[3] if centered else glyph.height
+
+
+def shape_glyph(job):
+    """1字分の TrueType 字形。戻り値: (横組み, 縦組み専用または None)。それぞれ (字形, 送り)。"""
+    glyph, brush = job
+    size, side = SCALE * brush.fit, brush.side
+    natural = outline(glyph, brush)
+    plain = draw(natural, glyph.height, glyph.adv * brush.wide, size, side)
+    if glyph.tag == "vert" or not fits_line(glyph.char):
+        return plain, None
+    _, _, shape, height = line_form(glyph, brush, natural)
+    return draw(shape, height, 0, size, side), plain
+
+
 TWINS = {"!": "！", "？": "?"}  # 全角と半角で同じ字形を使う
 SOURCES = ["skeleton/a-type.txt", "skeleton/a-type-kana.txt", "skeleton/a-type-kanji.txt"]
 
 
 def build(src, dst, style="Regular"):
     brush, weight, _ = WEIGHTS[style]
-    order, cmap, subs = [".notdef", "space"], {32: "space", 0x3000: "space"}, {"vert": [], "ss01": []}
+    order, cmap, subs = [".notdef", "space"], {32: "space", 0x3000: "space"}, {"ss01": [], "vert": []}  # 略字に替えてから縦組み用に替える
     empty = TTGlyphPen(None).glyph()
     outlines, hadv = {".notdef": empty, "space": empty}, {".notdef": 500, "space": 300}
     glyphs = parse(src)
-    for g in glyphs:
-        if g.tag == "part":
-            continue
+    fonts = [g for g in glyphs if g.tag != "part"]
+    own = {g.char for g in fonts if g.tag == "vert"}  # 縦組み用の骨格を持つ字
+    with ProcessPoolExecutor() as pool:
+        shapes = list(pool.map(shape_glyph, [(g, brush) for g in fonts], chunksize=8))
+
+    def add(name, form):
+        if name in outlines:
+            sys.exit(f"{name} が重複しています")
+        outlines[name], hadv[name] = form
+        order.append(name)
+
+    for g, (form, vertical) in zip(fonts, shapes):
         base = f"uni{ord(g.char):04X}"
         name = f"{base}.{g.tag}" if g.tag else base
-        if name in outlines:
-            sys.exit(f"{g.char} が重複しています")
-        outlines[name], hadv[name] = draw(outline(g, brush), g.height, g.adv * brush.wide, SCALE * brush.fit, brush.side)
-        order.append(name)
+        add(name, form)
         if g.tag:
             if g.tag not in subs:
                 sys.exit(f"{g.char}[{g.tag}]: 使える印は part / {' / '.join(subs)} です")
@@ -566,6 +638,9 @@ def build(src, dst, style="Regular"):
             cmap[ord(g.char)] = name
             if g.char in TWINS:
                 cmap[ord(TWINS[g.char])] = name
+        if vertical and (g.tag or g.char not in own):
+            add(f"{name}.vert", vertical)
+            subs["vert"].append((name, f"{name}.vert"))
     fb = FontBuilder(UPM, isTTF=True)
     fb.setupGlyphOrder(order)
     fb.setupCharacterMap(cmap)
