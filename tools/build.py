@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """骨格データ + 筆の規則 -> TTF
 
-使い方: python3 tools/build.py [skeleton/a-type.txt] [fonts/GebaProtoA.ttf]
+使い方: python3 tools/build.py [骨格.txt ...] [出力.ttf]
 必要:   pip install fonttools shapely
 """
 import math
@@ -64,13 +64,15 @@ class Glyph:
     tag: str
     height: float
     rise: float = RISE
+    adv: float = 0  # 0 = 字の実際の幅で送る。それ以外は固定幅(位置も保つ)
     items: list = field(default_factory=list)  # Stroke または Ref
     strokes: list = field(default_factory=list)  # 部品を展開した後の画
 
 
-def parse(path):
+def parse(paths):
     glyphs = []
-    for no, line in enumerate(open(path, encoding="utf-8"), 1):
+    lines = ((path, no, line) for path in paths for no, line in enumerate(open(path, encoding="utf-8"), 1))
+    for path, no, line in lines:
         tokens = line.split()
         if not tokens or tokens[0] == "#":
             continue
@@ -79,7 +81,7 @@ def parse(path):
             if "h" in opts:
                 char, _, tag = tokens[0].partition("[")
                 glyphs.append(Glyph(char, tag.rstrip("]"), float(opts["h"]),
-                                    float(opts.get("rise", RISE))))
+                                    float(opts.get("rise", RISE)), float(opts.get("adv", 0))))
                 continue
             if tokens[0][0] == "@":
                 x0, y0, x1, y1 = map(float, tokens[1].split(","))
@@ -300,9 +302,9 @@ def outline(glyph):
         for p in getattr(shape, "geoms", [shape])])
 
 
-def draw(shape, height):
+def draw(shape, height, adv):
     """shapely -> TrueType。横組みでは em の中央に置く。"""
-    x0, _, x1, _ = shape.bounds
+    x0, _, x1, _ = (0, 0, adv, 0) if adv else shape.bounds
     mid = (ASCENT + DESCENT) / 2
     pen = TTGlyphPen(None)
     polys = getattr(shape, "geoms", [shape])
@@ -323,6 +325,10 @@ def draw(shape, height):
     return pen.glyph(), round((x1 - x0) * SCALE + 2 * SIDE)
 
 
+TWINS = {"!": "！", "？": "?"}  # 全角と半角で同じ字形を使う
+SOURCES = ["skeleton/a-type.txt", "skeleton/a-type-kana.txt"]
+
+
 def build(src, dst):
     order, cmap, subs = [".notdef", "space"], {32: "space", 0x3000: "space"}, {"vert": [], "ss01": []}
     empty = TTGlyphPen(None).glyph()
@@ -335,7 +341,7 @@ def build(src, dst):
         name = f"{base}.{g.tag}" if g.tag else base
         if name in outlines:
             sys.exit(f"{g.char} が重複しています")
-        outlines[name], hadv[name] = draw(outline(g), g.height)
+        outlines[name], hadv[name] = draw(outline(g), g.height, g.adv)
         order.append(name)
         if g.tag:
             if g.tag not in subs:
@@ -343,8 +349,8 @@ def build(src, dst):
             subs[g.tag].append((base, name))
         else:
             cmap[ord(g.char)] = name
-            if g.char == "!":
-                cmap[0xFF01] = name
+            if g.char in TWINS:
+                cmap[ord(TWINS[g.char])] = name
     fb = FontBuilder(UPM, isTTF=True)
     fb.setupGlyphOrder(order)
     fb.setupCharacterMap(cmap)
@@ -377,4 +383,5 @@ def build(src, dst):
 
 if __name__ == "__main__":
     args = sys.argv[1:]
-    build(args[0] if args else "skeleton/a-type.txt", args[1] if len(args) > 1 else "fonts/GebaProtoA.ttf")
+    out = args.pop() if args and args[-1].endswith(".ttf") else "fonts/GebaProtoA.ttf"
+    build(args or SOURCES, out)

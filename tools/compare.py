@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """字形台帳 skeleton/refs.tsv の実物と、試作フォントを字ごとに並べる。
 
-使い方: python3 tools/compare.py [フォント ...]   -> proof/compare.png
+使い方: python3 tools/compare.py [フォント ...]   -> proof/compare.png, proof/compare-kana.png
 必要:   pip install pillow(略字の表示には libraqm も)
 灰色 = 実物、赤 = 試作。備考が「略字」の実物は、試作の略字(ss01)と並べる。
 フォントを複数渡すと、最後のものを赤、それより前を青で表示する。
@@ -29,7 +29,7 @@ def render(font, char, abbr):
 
 def main():
     fonts = [ImageFont.truetype(p, 600) for p in sys.argv[1:] or [str(ROOT / "fonts/GebaProtoA.ttf")]]
-    cells, seen = {}, {}
+    books, seen = {"compare": {}, "compare-kana": {}}, {}
     for line in open(ROOT / "skeleton/refs.tsv", encoding="utf-8"):
         if line.startswith("#"):
             continue
@@ -37,7 +37,13 @@ def main():
         x, y, w, h = map(int, box[:4])
         im = seen.setdefault(image, Image.open(ROOT / f"images/{image}.jpg").convert("L"))
         crop = ImageOps.autocontrast(im.crop((x - 4, y - 4, x + w + 4, y + h + 4)), cutoff=1)
+        cells = books["compare" if "一" <= char <= "鿿" else "compare-kana"]
         cells.setdefault((char, box[4].startswith("略字")), []).append(fit(crop).convert("RGB"))
+    for name, cells in books.items():
+        write(name, cells, fonts)
+
+
+def write(name, cells, fonts):
     groups = []
     for (char, abbr), refs in cells.items():
         for f in fonts:
@@ -55,8 +61,8 @@ def main():
     for r, row in enumerate(rows):
         for c, im in enumerate(row):
             sheet.paste(im, (c * (CELL_W + PAD), r * (CELL_H + PAD)))
-    sheet.save(ROOT / "proof/compare.png")
-    print(f"proof/compare.png: {len(cells)} 字形、実物 {sum(map(len, cells.values())) - len(cells) * len(fonts)} 点")
+    sheet.save(ROOT / f"proof/{name}.png")
+    print(f"proof/{name}.png: {len(cells)} 字形、実物 {sum(map(len, cells.values())) - len(cells) * len(fonts)} 点")
 
 
 if __name__ == "__main__":

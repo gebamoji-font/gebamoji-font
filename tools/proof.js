@@ -1,6 +1,7 @@
 // 校正画像を作る(ブラウザで描画)
 //   proof/a-type.png  実物と試作の比較
 //   proof/parts.png   部品から組み立てた字
+//   proof/kana.png    かな一式と文章の組み見本
 // 使い方: node tools/proof.js   (要 playwright)
 const { chromium } = require('playwright');
 const path = require('path');
@@ -36,11 +37,17 @@ const parts = `<meta charset=utf-8><style>${css}
 <div class=row>${slogans.map(t => `<div class=v>${t}！</div>`).join('')}</div>
 <div class=u style="margin-top:24px"><b>ss01</b>闘開間勝 → <span style="font-feature-settings:'ss01'">闘開間勝</span></div>
 <div style="columns:2;margin-top:24px">${uses.map(([p, t]) => `<div class=u><b>${p}</b>${t}</div>`).join('')}</div>`;
+const kana = `<meta charset=utf-8><style>${css}
+.v{font-size:100px;margin-right:18px}.t{font:64px/1.25 G;margin-top:28px;letter-spacing:.06em}</style>
+<div class=row style="flex-direction:row-reverse;justify-content:flex-end">${
+  ['「暴力」に反対する', '団結して、闘おう。', 'トロツキストのデマ', 'バリケードから', 'ちょっと、どちらか？', '勝利の日まで！'].map(t => `<div class=v>${t}</div>`).reverse().join('')}</div>
+<div class=t>あいうえおかきくけこさしすせそ<br>たちつてとなにぬねのはひふへほ<br>まみむめもやゆよらりるれろわをん<br>がぎぐげござじずぜぞだぢづでど<br>ばびぶべぼぱぴぷぺぽぁぃぅぇぉっゃゅょ</div>
+<div class=t>アイウエオカキクケコサシスセソ<br>タチツテトナニヌネノハヒフヘホ<br>マミムメモヤユヨラリルレロワヲン<br>ガギグゲゴザジズゼゾダヂヅデド<br>バビブベボパピプペポヴァィゥェォッャュョー</div>`;
 (async () => {
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1148, height: 800 }, deviceScaleFactor: 2 });
   const fs = require('fs'), tmp = path.join(require('os').tmpdir(), `geba-proof-${process.pid}.html`);
-  for (const [name, page] of [['a-type', html], ['parts', parts]]) {
+  for (const [name, page] of [['a-type', html], ['parts', parts], ['kana', kana]]) {
     fs.writeFileSync(tmp, page);
     await p.goto('file://' + tmp);
     await p.evaluate(() => document.fonts.ready);
