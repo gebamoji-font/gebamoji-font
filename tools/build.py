@@ -12,6 +12,7 @@ from dataclasses import dataclass, field
 
 from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.ttGlyphPen import TTGlyphPen
+from shapely.affinity import scale
 from shapely.geometry import LinearRing, LineString, Point, Polygon
 from shapely.geometry.polygon import orient
 from shapely.ops import polygonize, unary_union
@@ -42,19 +43,20 @@ class Brush:
     width: float      # 基本の線幅
     min_width: float  # 混んだ所でもこれより細くしない
     min_gap: float    # 並んだ線の間に残す隙間
+    wide: float       # 字幅の倍率。骨格だけを横に広げ、線の太さは変えない
+    side: float       # 横組みの左右の空き(フォント単位)
     fit: float        # 太った分だけ字を縮め、上下の枠に収める
 
 
 # 名前: (筆, OS/2 の太さ, 出力)
 WEIGHTS = {
-    "Regular": (Brush(15.0, 7.0, 5.0, 1.0), 700, "fonts/GebaProtoA.ttf"),
-    "Heavy": (Brush(19.5, 8.0, 4.0, 0.97), 900, "fonts/GebaProtoA-Heavy.ttf"),
+    "Regular": (Brush(15.0, 7.0, 5.0, 1.0, 18, 1.0), 700, "fonts/GebaProtoA.ttf"),
+    "Heavy": (Brush(21.0, 8.0, 4.0, 1.25, 12, 0.96), 900, "fonts/GebaProtoA-Heavy.ttf"),
 }
 
 # ---- フォントの寸法 --------------------------------------------------------
 UPM, ASCENT, DESCENT = 1000, 880, -120
 SCALE = 6.2       # 骨格 1 単位 = 6.2 フォント単位
-SIDE = 18         # 横組みの左右の空き
 VGAP = 10         # 縦組みの字間
 
 
@@ -161,7 +163,7 @@ def place(strokes, box):
         for s in strokes]
 
 
-def make_warp(glyph):
+def make_warp(glyph, middle):
     """右上がりとゆらぎ。座標の関数なので、画どうしの接点はずれない。"""
     seed = zlib.crc32((glyph.char + glyph.tag).encode())
     ph = [(seed >> (8 * i) & 255) / 255 * math.tau for i in range(4)]
@@ -170,7 +172,7 @@ def make_warp(glyph):
         x, y = p
         dx = WOBBLE * math.sin(y / 27 + ph[0]) + WOBBLE * 0.5 * math.sin(x / 19 + ph[1])
         dy = WOBBLE * math.sin(x / 31 + ph[2]) + WOBBLE * 0.5 * math.sin(y / 17 + ph[3])
-        return x + dx, y + dy - glyph.rise * (x - 50)
+        return x + dx, y + dy - glyph.rise * (x - middle)
     return warp
 
 
@@ -245,9 +247,11 @@ def thin(seg, others, scale, brush):
     length = math.dist(*seg)
     ux, uy = (bx - ax) / length, (by - ay) / length
     width = base = brush.width * min(scale, 1) ** PART_THIN
+    k = brush.wide  # 平行かどうかは、広げる前の骨格で見る
     for c, d in others:
         ol = math.dist(c, d)
-        if abs(ux * (d[1] - c[1]) - uy * (d[0] - c[0])) / ol > 0.3:
+        vx, vy = (d[0] - c[0]) / k, d[1] - c[1]
+        if abs((bx - ax) / k * vy - (by - ay) * vx) > 0.3 * math.hypot(vx, vy) * math.hypot((bx - ax) / k, by - ay):
             continue  # 平行でない
         s, e = sorted((p[0] - ax) * ux + (p[1] - ay) * uy for p in (c, d))
         side = min(e, length) - max(s, 0)  # 並んでいる長さ
@@ -300,6 +304,16 @@ def corner(prev, nxt, w0, w1, rounded):
         t = ((b[0] - a[0]) * d1[1] - (b[1] - a[1]) * d1[0]) / cross
         tip = [(a[0] + d0[0] * t, a[1] + d0[1] * t)]
     return Polygon([p, a, *tip, b]).convex_hull.buffer(0.01)
+
+
+def widen(stroke, k):
+    """骨格を横に広げる。輪と「!」のしずくは、形を保って位置だけ動かす。"""
+    if k == 1:
+        return stroke
+    mid = (min(n.x for n in stroke.nodes) + max(n.x for n in stroke.nodes)) / 2
+    move = (lambda x: x + mid * (k - 1)) if stroke.cap != "butt" else (lambda x: x * k)
+    nodes = [Node(move(n.x), n.y, n.smooth, n.rounded) for n in stroke.nodes]
+    return Stroke(nodes, stroke.width, stroke.cap, stroke.scale)
 
 
 def flatten_hook(stroke, brush):
@@ -406,14 +420,15 @@ def round_nodes(stroke):
 
 def outline(glyph, brush):
     """1字分の輪郭(shapely、骨格の単位、y は下向き)。"""
-    warp = make_warp(glyph)
-    strokes = [flatten_hook(s, brush) for s in glyph.strokes]
+    warp = make_warp(glyph, 50 * brush.wide)
+    strokes = [flatten_hook(widen(s, brush.wide), brush) for s in glyph.strokes]
     # 細りは「r」を弧に置き換える前の直線で測る
     marks = [(i, is_line, c) for i, s in enumerate(strokes)
              for run, is_line in split(s) for c in chords(run, is_line)]
     # 枝分かれや交差の付け根は「並んだ線」ではないので、曲線がからむときは接する画と比べない
     paths = [LineString([p for run, _ in split(s) for p in run]) for s in strokes]
-    touch = [[a.distance(b) < TOUCH for b in paths] for a in paths]
+    narrow = [scale(p, 1 / brush.wide, 1, origin=(0, 0)) for p in paths]  # 接しているかは、広げる前の骨格で見る
+    touch = [[a.distance(b) < TOUCH for b in narrow] for a in narrow]
     faces = [(f, 2 * f.area / f.length) for f in polygonize(unary_union(paths))]
     shapes, lines = [], []
     for no, stroke in enumerate(strokes):
@@ -475,7 +490,7 @@ def outline(glyph, brush):
         for p in getattr(shape, "geoms", [shape])])
 
 
-def draw(shape, height, adv, scale):
+def draw(shape, height, adv, scale, side):
     """shapely -> TrueType。横組みでは em の中央に置く。"""
     x0, _, x1, _ = (0, 0, adv, 0) if adv else shape.bounds
     mid = (ASCENT + DESCENT) / 2
@@ -483,8 +498,8 @@ def draw(shape, height, adv, scale):
     polys = getattr(shape, "geoms", [shape])
     for poly in polys:
         poly = orient(Polygon(
-            [((x - x0) * scale + SIDE, mid + (height / 2 - y) * scale) for x, y in poly.exterior.coords],
-            [[((x - x0) * scale + SIDE, mid + (height / 2 - y) * scale) for x, y in r.coords] for r in poly.interiors],
+            [((x - x0) * scale + side, mid + (height / 2 - y) * scale) for x, y in poly.exterior.coords],
+            [[((x - x0) * scale + side, mid + (height / 2 - y) * scale) for x, y in r.coords] for r in poly.interiors],
         ).simplify(0.3), -1)
         for ring in (poly.exterior, *poly.interiors):
             pts = [(round(x), round(y)) for x, y in ring.coords[:-1]]
@@ -495,7 +510,7 @@ def draw(shape, height, adv, scale):
             for p in pts[1:]:
                 pen.lineTo(p)
             pen.closePath()
-    return pen.glyph(), round((x1 - x0) * scale + 2 * SIDE)
+    return pen.glyph(), round((x1 - x0) * scale + 2 * side)
 
 
 TWINS = {"!": "！", "？": "?"}  # 全角と半角で同じ字形を使う
@@ -515,7 +530,7 @@ def build(src, dst, style="Regular"):
         name = f"{base}.{g.tag}" if g.tag else base
         if name in outlines:
             sys.exit(f"{g.char} が重複しています")
-        outlines[name], hadv[name] = draw(outline(g, brush), g.height, g.adv, SCALE * brush.fit)
+        outlines[name], hadv[name] = draw(outline(g, brush), g.height, g.adv * brush.wide, SCALE * brush.fit, brush.side)
         order.append(name)
         if g.tag:
             if g.tag not in subs:
