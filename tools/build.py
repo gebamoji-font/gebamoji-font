@@ -37,7 +37,7 @@ POKE = 7.0        # 突き抜けるなら、少なくともこれだけは出す
 REACH = 1.0       # 相手の線にこれだけ届いていない端は、のばしてつなぐ
 HOOK = 0.03       # はねの上がり(横に対する縦)。右上がりと打ち消し合って、水平になる
 ROUND = 10.0      # 「r」を付けた角の丸み
-MIN_HOLE = 12.0   # これより小さい穴は埋める(面積)
+MIN_HOLE = 26.0   # これより小さい穴は埋める(面積)
 SOFT = 0.7        # インクのにじみで角が丸まる量
 
 
@@ -51,6 +51,7 @@ class Brush:
     side: float       # 横組みの左右の空き(フォント単位)
     even: float       # 字ごとの太さの差を縮めるため、混んだ字もこの割合(基本の太さに対する)まで太らせる
     least: float      # とても混んだ字でも、太い線は基本の太さのこの割合より細くしない
+    most: float       # 画の少ない字は、この割合まで細くする。混んだ字と並べたときの差を縮める
     even_at: float    # 細いほうから数えて、画の長さのこの割合にあたる線幅を、字全体の太さの基準にする
     fit: float        # 太った分だけ字を縮め、上下の枠に収める
     hwide: float      # 横組みの漢字の字幅の倍率(wide の代わりに使う)
@@ -59,8 +60,8 @@ class Brush:
 
 # 名前: (筆, OS/2 の太さ, 出力)
 WEIGHTS = {
-    "Regular": (Brush(15.0, 7.0, 5.0, 1.0, 18, 0.93, 0.8, 0.27, 1.0, 1.1, 1.2), 700, "fonts/GebaProtoA.ttf"),
-    "Heavy": (Brush(21.0, 8.0, 4.0, 1.25, 12, 0.8, 0.7, 0.2, 0.96, 1.25, 1.14), 900, "fonts/GebaProtoA-Heavy.ttf"),
+    "Regular": (Brush(15.0, 7.0, 5.0, 1.0, 18, 0.93, 0.8, 0.94, 0.27, 1.0, 1.1, 1.2), 700, "fonts/GebaProtoA.ttf"),
+    "Heavy": (Brush(21.0, 8.0, 4.0, 1.25, 12, 0.8, 0.7, 0.92, 0.2, 0.96, 1.25, 1.14), 900, "fonts/GebaProtoA-Heavy.ttf"),
 }
 
 # ---- フォントの寸法 --------------------------------------------------------
@@ -435,6 +436,7 @@ def even(lines, brush):
     else:
         return 0, math.inf
     high = max(low * EVEN, min(brush.width * brush.even, low * CROWD), brush.width * brush.least)
+    high = min(high, brush.width * brush.most)
     for _, widths in lines:
         widths[:] = [min(max(w, high / EVEN), high) for w in widths]
     return high / EVEN, high
