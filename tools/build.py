@@ -20,6 +20,7 @@ WIDTH = 15.0      # 基本の線幅
 MIN_WIDTH = 8.0   # 混んだ所でもこれより細くしない
 MIN_GAP = 5.0     # 平行な線の間に残す隙間
 RISE = 0.07       # 横画の右上がり(傾き)。縦画は垂直のまま
+PART_THIN = 0.35  # 部品を縮めたときの細り。0 = 細らない、1 = 縮小コピーと同じ
 FLARE = 0.06      # 1画の書き始めから終わりへの太り
 WOBBLE = 0.9      # 手書きのゆらぎの大きさ
 ROUND = 10.0      # 「r」を付けた角の丸み
@@ -46,6 +47,15 @@ class Stroke:
     nodes: list
     width: tuple = None
     cap: str = "butt"
+    scale: float = 1.0  # 部品として縮めた率(縦横の相乗平均)
+
+
+@dataclass
+class Ref:
+    """部品の配置。box は線の中心がおさまる範囲 (x0, y0, x1, y1)。"""
+    name: str
+    box: tuple
+    where: str
 
 
 @dataclass
@@ -53,7 +63,8 @@ class Glyph:
     char: str
     tag: str
     height: float
-    strokes: list = field(default_factory=list)
+    items: list = field(default_factory=list)  # Stroke または Ref
+    strokes: list = field(default_factory=list)  # 部品を展開した後の画
 
 
 def parse(path):
@@ -68,15 +79,58 @@ def parse(path):
                 char, _, tag = tokens[0].partition("[")
                 glyphs.append(Glyph(char, tag.rstrip("]"), float(opts["h"])))
                 continue
+            if tokens[0][0] == "@":
+                x0, y0, x1, y1 = map(float, tokens[1].split(","))
+                if x1 <= x0 or y1 <= y0:
+                    raise ValueError("範囲は 左,上,右,下 の順")
+                glyphs[-1].items.append(Ref(tokens[0][1:], (x0, y0, x1, y1), f"{path}:{no}"))
+                continue
             nodes = []
             for t in (t for t in tokens if "=" not in t):
                 x, y = t.strip("~r").split(",")
                 nodes.append(Node(float(x), float(y), t[0] == "~", t[-1] == "r"))
             width = tuple(map(float, opts["w"].split(":"))) if "w" in opts else None
-            glyphs[-1].strokes.append(Stroke(nodes, width, opts.get("cap", "butt")))
+            glyphs[-1].items.append(Stroke(nodes, width, opts.get("cap", "butt")))
         except (ValueError, IndexError) as e:
             sys.exit(f"{path}:{no}: 読めない行です: {line.strip()} ({e})")
+    index = {}
+    for g in glyphs:  # 同じ字に [part] があれば、部品としてはそちらを使う
+        if g.tag == "part" or (not g.tag and g.char not in index):
+            index[g.char] = g
+    for g in glyphs:
+        g.strokes = expand(g, index, ())
     return glyphs
+
+
+def expand(glyph, index, stack):
+    """部品の参照を画に展開する。部品の中の部品も使える。"""
+    out = []
+    for item in glyph.items:
+        if isinstance(item, Stroke):
+            out.append(item)
+            continue
+        part = index.get(item.name)
+        if part is None:
+            sys.exit(f"{item.where}: 部品「{item.name}」がありません")
+        if part is glyph or part in stack:
+            sys.exit(f"{item.where}: 部品「{item.name}」が自分自身を含んでいます")
+        out += place(expand(part, index, (*stack, glyph)), item.box)
+    return out
+
+
+def place(strokes, box):
+    """画の集まりを box に合わせて伸縮する。"""
+    xs = [n.x for s in strokes for n in s.nodes]
+    ys = [n.y for s in strokes for n in s.nodes]
+    x0, y0 = min(xs), min(ys)
+    sx = (box[2] - box[0]) / (max(xs) - x0)
+    sy = (box[3] - box[1]) / (max(ys) - y0)
+    k = math.sqrt(sx * sy)
+    return [
+        Stroke([Node(box[0] + (n.x - x0) * sx, box[1] + (n.y - y0) * sy, n.smooth, n.rounded)
+                for n in s.nodes],
+               tuple(w * k for w in s.width) if s.width else None, s.cap, s.scale * k)
+        for s in strokes]
 
 
 def make_warp(glyph):
@@ -136,12 +190,12 @@ def split(stroke):
     return out
 
 
-def thin(seg, others):
+def thin(seg, others, scale):
     """混んだ所の細り: 最も近い平行線との間に MIN_GAP を残す線幅。"""
     (ax, ay), (bx, by) = seg
     length = math.dist(*seg)
     ux, uy = (bx - ax) / length, (by - ay) / length
-    width = WIDTH
+    width = WIDTH * min(scale, 1) ** PART_THIN
     for c, d in others:
         ol = math.dist(c, d)
         if abs(ux * (d[1] - c[1]) - uy * (d[0] - c[0])) / ol > 0.3:
@@ -201,10 +255,10 @@ def round_nodes(stroke):
         ends = []
         for m in (src[i - 1], src[i + 1]):
             q = (m.x, m.y)
-            ends.append(lerp(c, q, min(ROUND / math.dist(c, q), 0.45)))
+            ends.append(lerp(c, q, min(ROUND * min(stroke.scale, 1) / math.dist(c, q), 0.45)))
         mid = lerp(c, lerp(*ends, 0.5), 0.5)
         nodes += [Node(*ends[0], rounded=True), Node(*mid, smooth=True), Node(*ends[1], rounded=True)]
-    return Stroke(nodes, stroke.width, stroke.cap)
+    return Stroke(nodes, stroke.width, stroke.cap, stroke.scale)
 
 
 def outline(glyph):
@@ -219,9 +273,9 @@ def outline(glyph):
         widths = []
         for run, is_line in runs:
             seg = (run[0], run[-1])
-            widths.append(thin(seg, [o for o in straight if o != seg]) if is_line else None)
+            widths.append(thin(seg, [o for o in straight if o != seg], s.scale) if is_line else None)
         known = [w for w in widths if w]
-        widths = [w or (min(known) if known else WIDTH) for w in widths]
+        widths = [w or (min(known) if known else WIDTH * min(s.scale, 1) ** PART_THIN) for w in widths]
         runs = [[warp(p) for p in run] for run, _ in runs]
         if stroke.width:
             if stroke.cap == "round":  # しずく形: 両端の円を包む
@@ -271,7 +325,10 @@ def build(src, dst):
     order, cmap, vert = [".notdef", "space"], {32: "space", 0x3000: "space"}, []
     empty = TTGlyphPen(None).glyph()
     outlines, hadv = {".notdef": empty, "space": empty}, {".notdef": 500, "space": 300}
-    for g in parse(src):
+    glyphs = parse(src)
+    for g in glyphs:
+        if g.tag == "part":
+            continue
         base = f"uni{ord(g.char):04X}"
         name = f"{base}.{g.tag}" if g.tag else base
         if name in outlines:
@@ -301,7 +358,7 @@ def build(src, dst):
                 usWinDescent=-DESCENT, usWeightClass=900)
     fb.setupPost()
     # 日時を固定し、同じ入力なら同じファイルになるようにする
-    fb.updateHead(created=0, modified=0)
+    fb.updateHead(created=3849984000, modified=3849984000)
     fb.font.recalcTimestamp = False
     if vert:
         rules = " ".join(f"sub {a} by {b};" for a, b in vert)
@@ -309,7 +366,8 @@ def build(src, dst):
             "languagesystem DFLT dflt; languagesystem kana dflt; languagesystem hani dflt;"
             f"feature vert {{ {rules} }} vert;")
     fb.save(dst)
-    print(f"{dst}: {len(order) - 2} 字形")
+    refs = [i.name for g in glyphs for i in g.items if isinstance(i, Ref)]
+    print(f"{dst}: {len(order) - 2} 字形、部品 {len(set(refs))} 種を {len(refs)} か所で使用")
 
 
 if __name__ == "__main__":
