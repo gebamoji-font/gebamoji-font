@@ -15,7 +15,7 @@
 - `skeleton/a-type-kana.txt` かなと記号の骨格データ。濁音・小書きは清音を部品にして組む
 - `tools/build.py` 筆の規則とTTFの生成
 - `tools/proof.py` 実物と並べた校正画像の生成(`tools/proof.js` は、ブラウザで作る以前のもの)
-- `fonts/GebaProtoA.ttf`(標準) `fonts/GebaProtoA-Heavy.ttf`(極太) 試作フォント(漢字618字、ひらがな・カタカナ一式、数字、記号。略字7字と縦組み用の字形を含む)
+- `fonts/GebaProtoA.ttf`(標準) `fonts/GebaProtoA-Heavy.ttf`(極太) 試作フォント(漢字618字、ひらがな・カタカナ一式、数字、記号。略字8字と縦組み用の字形を含む)
 - `skeleton/refs.tsv` 字形台帳(手本の字が、どの画像のどこにあるか)
 - `tools/compare.py` 台帳の実物と試作を1字ずつ並べる。横書きの見出しも並べる
 - `tools/check.py` 字の高さ、太さ、つぶれを数える
@@ -114,6 +114,7 @@
 - 学: 下を「つ」のように丸める形
 - 大: 縦画を弓なりに払い、別の払いと交差させる形
 - 戦: 左を「占」にした形
+- 経: 「圣」と書く形
 
 ## 実物との照合
 
