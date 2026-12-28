@@ -12,10 +12,11 @@
 - `skeleton/a-type-kanji.txt` ビラの見出しに多い漢字の骨格データ
 - `skeleton/a-type-kana.txt` かなと記号の骨格データ。濁音・小書きは清音を部品にして組む
 - `tools/build.py` 筆の規則とTTFの生成
-- `tools/proof.js` 実物と並べた校正画像の生成
+- `tools/proof.py` 実物と並べた校正画像の生成(`tools/proof.js` は、ブラウザで作る以前のもの)
 - `fonts/GebaProtoA.ttf`(標準) `fonts/GebaProtoA-Heavy.ttf`(極太) 試作フォント(漢字456字、ひらがな・カタカナ一式、記号。略字7字と縦組み用の字形を含む)
 - `skeleton/refs.tsv` 字形台帳(手本の字が、どの画像のどこにあるか)
-- `tools/compare.py` 台帳の実物と試作を1字ずつ並べる
+- `tools/compare.py` 台帳の実物と試作を1字ずつ並べる。横書きの見出しも並べる
+- `tools/check.py` 字の高さ、太さ、つぶれを数える
 - `images/` 手本のビラ
 - `index.html` `site/` 展示サイト(GitHub Pages)。フォントを作り直したら `python3 tools/site.py` でデータを更新する
 
@@ -27,13 +28,25 @@
 |---|---|---|
 | 線幅 | ほぼ一定。端は直角に切れる | `Brush.width` |
 | 混んだ所の細り | 並んだ線の間にわずかな隙間を残す。曲線も対象 | `Brush.min_width` `Brush.min_gap` `CURVE_THIN` `SHORT_THIN` |
-| 1字の中の太さ | 太さはそろっている。混んだ字は、一部の線だけでなく字全体が細い | `EVEN`(太い線と細い線は1.2倍差まで) `Brush.even` `Brush.even_at` |
+| 字ごとの太さ | 同じ見出しの中では、画数が違っても太さはほぼ同じ(最大と最小で約1.2倍) | `Brush.even` `CROWD` `Brush.least` |
+| 1字の中の太さ | 太さはそろっている。混んだ字は、一部の線だけでなく字全体が細い | `EVEN`(太い線と細い線は1.2倍差まで) `Brush.even_at` |
 | 線の端 | 角は四角く閉じる。交差は、切りそろえるか、はっきり突き抜けるかのどちらか | `STUB` `POKE` |
 | はね | 縦画の下で、ほぼ平らに左へ折れる | `HOOK` |
 | 小さな輪 | 「す」「よ」などの輪は、中が埋まらない太さにする | `LOOP_FILL` `LOOP_THIN` |
-| 右上がり | 横画だけが上がり、縦画は垂直 | `RISE` |
+| 右上がり | 横画だけが上がり、縦画は垂直。上がり方はビラによって違い、16枚の中央値は約0.03(横1に対する縦) | `RISE` |
 | ゆらぎ | 線がわずかに曲がる | `WOBBLE` `FLARE` |
+| 横の並び | 横書きの見出しは、字の上下がそろう(高さのばらつきは約2.4%) | `LINE` `GROW` `Brush.hwide` `Brush.kana` |
 | 縦の送り | 字ごとに高さが違い、上下がほぼ接する | 骨格の `h=` と `VGAP` |
+
+## 横組みと縦組み
+
+骨格は共通で、横組み用と縦組み用の字形を別に作ります。縦組みにすると、OpenTypeの `vert` で自動的に切り替わります。
+
+- **横組み**: 漢字は高さを880(em = 1000)にそろえます。標準は字幅も1.1倍にします。かなは形を保ったまま大きくし、漢字と同じ大きさにします
+- **縦組み**: 骨格どおりの高さで、字ごとに違います
+- 句読点、かぎかっこ、「ー」の大きさは変えません
+
+![横書きの見出し(上から順に、実物と試作)](proof/lines.png)
 
 ## 太さ
 
@@ -104,7 +117,8 @@
 pip install fonttools shapely
 python3 tools/build.py         # 標準と極太を両方作る
 python3 tools/compare.py   # 実物との照合画像。Pillow が必要
-node tools/proof.js   # 校正画像。Playwright が必要
+python3 tools/check.py     # 高さ、太さ、つぶれの数。Pillow と scipy が必要
+python3 tools/proof.py     # 校正画像。Pillow(raqm つき)が必要
 ```
 
 縦組みでは全角の「！」を使ってください(半角はソフトによって横倒しになります)。
