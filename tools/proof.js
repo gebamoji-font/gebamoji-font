@@ -1,6 +1,7 @@
 // 校正画像を作る(ブラウザで描画)
 //   proof/a-type.png  実物と試作の比較
 //   proof/parts.png   部品から組み立てた字
+//   proof/kanji.png   漢字の組み見本(見出しの言葉)
 //   proof/kana.png    かな一式と文章の組み見本
 // 使い方: node tools/proof.js   (要 playwright)
 const { chromium } = require('playwright');
@@ -43,11 +44,18 @@ const kana = `<meta charset=utf-8><style>${css}
   ['「暴力」に反対する', '団結して、闘おう。', 'トロツキストのデマ', 'バリケードから', 'ちょっと、どちらか？', '勝利の日まで！'].map(t => `<div class=v>${t}</div>`).reverse().join('')}</div>
 <div class=t>あいうえおかきくけこさしすせそ<br>たちつてとなにぬねのはひふへほ<br>まみむめもやゆよらりるれろわをん<br>がぎぐげござじずぜぞだぢづでど<br>ばびぶべぼぱぴぷぺぽぁぃぅぇぉっゃゅょ</div>
 <div class=t>アイウエオカキクケコサシスセソ<br>タチツテトナニヌネノハヒフヘホ<br>マミムメモヤユヨラリルレロワヲン<br>ガギグゲゴザジズゼゾダヂヅデド<br>バビブベボパピプペポヴァィゥェォッャュョー</div>`;
+const heads = ['学生大会議案書', '白紙撤回', '不当弾圧', '署名集中', '実力闘争', '学費値上げ', '絶対阻止'];
+const lines = ['政治処分を粉砕せよ！', '自治会臨時執行委員会', '五項目要求貫徹', '造反有理・革命必然', '全国学生総連合', '各戦線の隊列を強化', '新聞部室に侵入さる'];
+const kanji = `<meta charset=utf-8><style>${css}
+.v{font-size:116px;margin-right:14px}.t{font:96px/1.3 G;margin-top:20px}.t b{font:22px sans-serif;color:#c00;margin-right:16px}</style>
+<div class=row style="flex-direction:row-reverse;justify-content:flex-end">${heads.map(t => `<div class=v>${t}</div>`).reverse().join('')}</div>
+<div class=t>${lines.join('<br>')}</div>
+<div class=t><b>ss01</b>学大戦 → <span style="font-feature-settings:'ss01'">学大戦</span></div>`;
 (async () => {
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1148, height: 800 }, deviceScaleFactor: 2 });
   const fs = require('fs'), tmp = path.join(require('os').tmpdir(), `geba-proof-${process.pid}.html`);
-  for (const [name, page] of [['a-type', html], ['parts', parts], ['kana', kana]]) {
+  for (const [name, page] of [['a-type', html], ['parts', parts], ['kana', kana], ['kanji', kanji]]) {
     fs.writeFileSync(tmp, page);
     await p.goto('file://' + tmp);
     await p.evaluate(() => document.fonts.ready);

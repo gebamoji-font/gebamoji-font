@@ -326,7 +326,7 @@ def draw(shape, height, adv):
 
 
 TWINS = {"!": "！", "？": "?"}  # 全角と半角で同じ字形を使う
-SOURCES = ["skeleton/a-type.txt", "skeleton/a-type-kana.txt"]
+SOURCES = ["skeleton/a-type.txt", "skeleton/a-type-kana.txt", "skeleton/a-type-kanji.txt"]
 
 
 def build(src, dst):

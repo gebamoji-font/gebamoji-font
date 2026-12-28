@@ -12,7 +12,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 ROOT = Path(__file__).resolve().parent.parent
-CELL_W, CELL_H, PAD, COLS = 190, 230, 14, 9
+CELL_W, CELL_H, PAD, COLS = 190, 230, 14, 12
 
 
 def fit(im):
