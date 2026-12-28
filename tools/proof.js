@@ -1,0 +1,37 @@
+// 実物と試作フォントを並べた校正画像を作る(ブラウザの縦組みで描画)
+// 使い方: node tools/proof.js   (要 playwright)
+const { chromium } = require('playwright');
+const path = require('path');
+const root = path.resolve(__dirname, '..');
+const css = `
+@font-face{font-family:G;src:url("file://${root}/fonts/GebaProtoA.ttf")}
+body{margin:0;padding:24px;background:#fff;font:15px sans-serif;width:1100px}
+.row{display:flex;gap:28px;align-items:flex-start}
+.ref{overflow:hidden;position:relative;flex:none}
+.ref img{position:absolute}
+.v{font-family:G;writing-mode:vertical-rl;line-height:1;white-space:pre;flex:none}
+.h{font-family:G;font-size:92px;line-height:1.15;margin-top:24px}
+small{color:#666}`;
+// 手本: 画像の (x,y,w,h) を k 倍で表示
+const ref = (id, W, x, y, w, h, k) =>
+  `<div class=ref style="width:${w * k}px;height:${h * k}px"><img src="file://${root}/images/${id}.jpg" style="width:${W * k}px;left:${-x * k}px;top:${-y * k}px"></div>`;
+const html = `<meta charset=utf-8><style>${css}</style>
+<div class=row>
+ <div><small>実物 …0901_p1</small>${ref('12050040000901_p1', 1966, 1370, 408, 150, 1175, .92)}</div>
+ <div><small>試作</small><div class=v style="font-size:167px">勇気ある行動を！</div></div>
+ <div><small>実物 …1044_p1</small>${ref('12050040001044_p1', 2000, 1735, 110, 200, 1220, .754)}</div>
+ <div><small>試作</small><div class=v style="font-size:116px;line-height:1.02">暴力に反対し
+ 民主的ルールの確立を</div></div>
+</div>
+<div class=h>勇気ある行動を!<br>暴力に反対し民主的<br>ルールの確立を</div>`;
+(async () => {
+  const b = await chromium.launch();
+  const p = await b.newPage({ viewport: { width: 1148, height: 800 }, deviceScaleFactor: 2 });
+  const fs = require('fs'), tmp = path.join(require('os').tmpdir(), `geba-proof-${process.pid}.html`);
+  fs.writeFileSync(tmp, html);
+  await p.goto('file://' + tmp);
+  await p.evaluate(() => document.fonts.ready);
+  if (!await p.evaluate(() => [...document.fonts].every(f => f.status === 'loaded') && document.fonts.size === 1)) throw new Error('フォントを読み込めません');
+  await p.screenshot({ path: path.join(root, 'proof/a-type.png'), fullPage: true });
+  await b.close(); fs.unlinkSync(tmp);
+})();
