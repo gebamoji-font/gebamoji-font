@@ -12,18 +12,25 @@ from dataclasses import dataclass, field
 
 from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.ttGlyphPen import TTGlyphPen
-from shapely.geometry import LineString, Point, Polygon
+from shapely.geometry import LinearRing, LineString, Point, Polygon
 from shapely.geometry.polygon import orient
-from shapely.ops import unary_union
+from shapely.ops import polygonize, unary_union
 
 # ---- 筆の規則(長さは骨格の単位。字幅 = 100)-------------------------------
 RISE = 0.07       # 横画の右上がり(傾き)。縦画は垂直のまま
 PART_THIN = 0.35  # 部品を縮めたときの細り。0 = 細らない、1 = 縮小コピーと同じ
 CURVE_THIN = 0.7  # 曲線は、混んでいても基本の太さのこの割合までしか細らせない
+LOOP_FILL = 1.3   # 小さな輪の線幅の上限(輪の半径に対する割合)
+LOOP_THIN = 0.55  # ただし、基本の太さのこの割合より細くはしない
 SHORT_THIN = 0.75 # 短い点の横を通る長い線も、この割合までしか細らせない
 TOUCH = 4.0       # 骨格がこれより近ければ、接している画と見なす
 FLARE = 0.06      # 1画の書き始めから終わりへの太り
 WOBBLE = 0.9      # 手書きのゆらぎの大きさ
+CURVE_EASE = 5.0  # 曲線をなめらかにならす範囲
+STUB = 3.5        # 交わる線からの、これより短いはみ出しは切りそろえる
+POKE = 7.0        # 突き抜けるなら、少なくともこれだけは出す
+REACH = 1.0       # 相手の線にこれだけ届いていない端は、のばしてつなぐ
+HOOK = 0.15       # はねの上がり(横に対する縦)。実物のはねは平ら
 ROUND = 10.0      # 「r」を付けた角の丸み
 MIN_HOLE = 12.0   # これより小さい穴は埋める(面積)
 SOFT = 0.7        # インクのにじみで角が丸まる量
@@ -171,7 +178,7 @@ def lerp(a, b, t):
     return a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t
 
 
-def catmull(pts, n=14):
+def catmull(pts, n=24):
     """全点を通る曲線(centripetal Catmull-Rom)。"""
     ext = [lerp(pts[1], pts[0], 2)] + pts + [lerp(pts[-2], pts[-1], 2)]
     out = [pts[0]]
@@ -188,7 +195,19 @@ def catmull(pts, n=14):
             b1 = lerp(a1, a2, (t - t0) / (t2 - t0))
             b2 = lerp(a2, a3, (t - t1) / (t3 - t1))
             out.append(lerp(b1, b2, (t - t1) / (t2 - t1)))
-    return out
+    return relax(out)
+
+
+def relax(pts, step=1.5):
+    """通る点で曲がりが急にならないよう、曲線全体をならす。両端は動かさない。"""
+    line = LineString(pts)
+    count = max(round(line.length / step), 4)
+    pts = [line.interpolate(i / count, normalized=True).coords[0] for i in range(count + 1)]
+    sigma = min(CURVE_EASE, line.length / 12)
+    for _ in range(round(2 * (sigma / step) ** 2)):
+        pts = [pts[0], *(((a[0] + 2 * b[0] + c[0]) / 4, (a[1] + 2 * b[1] + c[1]) / 4)
+                         for a, b, c in zip(pts, pts[1:], pts[2:])), pts[-1]]
+    return pts
 
 
 def split(stroke):
@@ -268,12 +287,104 @@ def corner(prev, nxt, w0, w1, rounded):
     cross = d0[0] * d1[1] - d0[1] * d1[0]
     k = 0 if cross < 0 else 1
     a, b = offset(prev, len(prev) - 1, w0)[k], offset(nxt, 0, w1)[k]
-    poly = [p, a, b]
-    dot = d0[0] * d1[0] + d0[1] * d1[1]
-    if dot > -0.35 * math.hypot(*d0) * math.hypot(*d1):  # 鋭角はとがらせず平らに切る
-        t = ((b[0] - a[0]) * d1[1] - (b[1] - a[1]) * d1[0]) / cross if cross else 0
-        poly = [p, a, (a[0] + d0[0] * t, a[1] + d0[1] * t), b]
-    return Polygon(poly).convex_hull.buffer(0.01)
+    turn = math.degrees(math.acos(max(-1, min(1, (d0[0] * d1[0] + d0[1] * d1[1])
+                                              / (math.hypot(*d0) * math.hypot(*d1))))))
+    # 100度までの折れは四角い角にし、それより鋭い折れは、とがらないように先を切る
+    w = max(w0, w1)
+    ext = math.tan(math.radians(min(turn, 100)) / 2) * w / 2
+    if turn > 100:
+        ext *= max(1 - (turn - 100) / 75, 0.2)
+    u0, u1 = (tuple(c / math.hypot(*d) for c in d) for d in (d0, d1))
+    tip = [(a[0] + u0[0] * ext, a[1] + u0[1] * ext), (b[0] - u1[0] * ext, b[1] - u1[1] * ext)]
+    if turn <= 100 and cross:  # 太さの違う線どうしでも、辺の延長が交わる所を角にする
+        t = ((b[0] - a[0]) * d1[1] - (b[1] - a[1]) * d1[0]) / cross
+        tip = [(a[0] + d0[0] * t, a[1] + d0[1] * t)]
+    return Polygon([p, a, *tip, b]).convex_hull.buffer(0.01)
+
+
+def flatten_hook(stroke, brush):
+    """縦画の下から左へはねる線を、平らに寝かせる。"""
+    if len(stroke.nodes) < 3 or stroke.nodes[-2].smooth or stroke.nodes[-1].smooth:
+        return stroke
+    a, b, c = stroke.nodes[-3:]
+    dx, dy = b.x - c.x, b.y - c.y
+    if b.y - a.y > abs(b.x - a.x) and dx > 0 and dy > HOOK * dx:
+        if dx < brush.width * 0.55 + STUB * 1.5:  # 縦画からほとんど出ないはねは、出っ張りに見えるので省く
+            return Stroke(stroke.nodes[:-1], stroke.width, stroke.cap, stroke.scale)
+        c = Node(c.x, b.y - HOOK * dx, c.smooth, c.rounded)
+        return Stroke([*stroke.nodes[:-1], c], stroke.width, stroke.cap, stroke.scale)
+    return stroke
+
+
+def move_end(run, end, dist):
+    """線の端を、線の向きに dist だけのばす(負なら縮める)。"""
+    pts = run if end else run[::-1]
+    while dist < 0 and len(pts) > 2 and math.dist(pts[-1], pts[-2]) <= -dist:
+        dist += math.dist(pts[-1], pts[-2])
+        pts = pts[:-1]
+    a, b = pts[-2], pts[-1]
+    pts = [*pts[:-1], lerp(a, b, 1 + dist / math.dist(a, b))]
+    return pts if end else pts[::-1]
+
+
+def tidy(lines):
+    """線の端を、交わる相手に合わせて整える。
+
+    lines: [(区切った線のリスト, 線幅のリスト)]。中身を書き換える。
+    戻り値: 2本の端が出会う角 [((画, 端), (画, 端))]。端は 0 = 書き始め、1 = 書き終わり。
+    """
+    segs = []  # (画, 区切り, 始点, 終点, 幅, 書き始めを含むか, 書き終わりを含むか)
+    for i, (runs, widths) in enumerate(lines):
+        for j, (run, w) in enumerate(zip(runs, widths)):
+            for k, (a, b) in enumerate(zip(run, run[1:])):
+                segs.append((i, j, a, b, w, j == k == 0, j == len(runs) - 1 and k == len(run) - 2))
+    found = {}
+    for i, (runs, widths) in enumerate(lines):
+        for end in (0, 1):
+            run, w = runs[-end], widths[-end]
+            tip, back = (run[-1], run[-2]) if end else (run[0], run[1])
+            n = math.dist(tip, back)
+            ux, uy = (tip[0] - back[0]) / n, (tip[1] - back[1]) / n
+            best = None
+            for bi, _, a, b, bw, first, last in segs:
+                if bi == i:
+                    continue
+                size = math.dist(a, b)
+                vx, vy = (b[0] - a[0]) / size, (b[1] - a[1]) / size
+                sin = ux * vy - uy * vx
+                if abs(sin) < 0.5:
+                    continue
+                qx, qy = a[0] - tip[0], a[1] - tip[1]
+                d = (qx * vy - qy * vx) / sin      # 端から相手の線までの距離(手前なら正)
+                at = (qx * uy - qy * ux) / sin     # 相手の線の上での位置
+                before = w / 2 + REACH if first else 0.01
+                after = w / 2 + REACH if last else 0.01
+                half = bw / 2 / abs(sin)
+                if not (-before <= at <= size + after and -half - POKE < d <= half + REACH):
+                    continue
+                if best is None or (abs(sin) < 0.85, abs(d)) < (best[3] < 0.85, abs(best[0])):  # 直角に近い相手を優先
+                    cross = (tip[0] + ux * d, tip[1] + uy * d)
+                    ends = lines[bi][0][0][0], lines[bi][0][-1][-1]
+                    e = min((0, 1), key=lambda k: math.dist(cross, ends[k]))
+                    side = (bi, e) if math.dist(cross, ends[e]) < w / 2 + STUB else None
+                    best = (d, half, side, abs(sin))
+            if best:
+                found[i, end] = best
+    joints = []
+    for (i, end), (d, half, side, sin) in found.items():
+        poke = -d - half
+        if d < 0 and sin < 0.85:
+            continue  # 斜めに抜ける払いは切らない
+        if -d > 0.3 * sum(math.dist(r[0], r[-1]) for r in lines[i][0]):
+            continue  # 短い点は切らない(消えてしまうため)
+        if poke > STUB:
+            d = max(POKE - poke, 0)  # 突き抜ける線は、はっきり出す
+        elif side in found and found[side][2] == (i, end) and -found[side][0] - found[side][1] <= STUB:
+            if (side, (i, end)) not in joints:
+                joints.append(((i, end), side))
+        runs = lines[i][0]
+        runs[-end] = move_end(runs[-end], end, d)
+    return joints
 
 
 def round_nodes(stroke):
@@ -296,14 +407,16 @@ def round_nodes(stroke):
 def outline(glyph, brush):
     """1字分の輪郭(shapely、骨格の単位、y は下向き)。"""
     warp = make_warp(glyph)
+    strokes = [flatten_hook(s, brush) for s in glyph.strokes]
     # 細りは「r」を弧に置き換える前の直線で測る
-    marks = [(i, is_line, c) for i, s in enumerate(glyph.strokes)
+    marks = [(i, is_line, c) for i, s in enumerate(strokes)
              for run, is_line in split(s) for c in chords(run, is_line)]
     # 枝分かれや交差の付け根は「並んだ線」ではないので、曲線がからむときは接する画と比べない
-    paths = [LineString([p for run, _ in split(s) for p in run]) for s in glyph.strokes]
+    paths = [LineString([p for run, _ in split(s) for p in run]) for s in strokes]
     touch = [[a.distance(b) < TOUCH for b in paths] for a in paths]
-    shapes = []
-    for no, stroke in enumerate(glyph.strokes):
+    faces = [(f, 2 * f.area / f.length) for f in polygonize(unary_union(paths))]
+    shapes, lines = [], []
+    for no, stroke in enumerate(strokes):
         s = round_nodes(stroke)
         runs = split(s)
         widths = []
@@ -312,14 +425,31 @@ def outline(glyph, brush):
             near = [o for i, line, o in marks if o != (run[0], run[-1])
                     and ((line and is_line) or not touch[no][i])]
             width = min((thin(c, near, s.scale, brush) for c in chords(run, is_line)), default=base)
-            widths.append(width if is_line else max(width, base * CURVE_THIN))
-        runs = [[warp(p) for p in run] for run, _ in runs]
-        if stroke.width:
-            if stroke.cap == "round":  # しずく形: 両端の円を包む
-                discs = [Point(p).buffer(w / 2, 24) for p, w in zip((runs[0][0], runs[0][-1]), stroke.width)]
+            if not is_line:  # 曲線が囲む小さな輪は、中が埋まらない太さにとどめる
+                path = LineString(run)
+                rooms = [r * LOOP_FILL for f, r in faces
+                         if f.exterior.intersection(path.buffer(0.5)).length > 0.4 * f.length]
+                width = min(max(width, base * CURVE_THIN), max(min(rooms, default=base), base * LOOP_THIN))
+            widths.append(width)
+        lines.append(([run for run, _ in runs], widths))
+    plain = [i for i, s in enumerate(strokes) if not s.width and s.cap != "ring"]
+    joints = tidy([lines[i] for i in plain])
+    for s, (runs, widths) in zip(strokes, lines):
+        s = round_nodes(s)
+        runs = [[warp(p) for p in run] for run in runs]
+        if s.cap == "ring":
+            xs, ys = ([getattr(n, a) for n in s.nodes] for a in "xy")
+            cx, cy, rx, ry = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2, max(xs) - min(xs), max(ys) - min(ys)
+            circle = [math.tau * i / 48 for i in range(48)]
+            ring = [warp((cx + rx / 2 * math.cos(t), cy + ry / 2 * math.sin(t))) for t in circle]
+            shapes.append(LinearRing(ring).buffer(min(widths[0], min(rx, ry) / 2 * LOOP_FILL) / 2, 24))
+            continue
+        if s.width:
+            if s.cap == "round":  # しずく形: 両端の円を包む
+                discs = [Point(p).buffer(w / 2, 24) for p, w in zip((runs[0][0], runs[0][-1]), s.width)]
                 shapes.append(unary_union(discs).convex_hull)
             else:
-                shapes.append(ribbon(runs[0], *stroke.width))
+                shapes.append(ribbon(runs[0], *s.width))
             continue
         corners = [n for n in s.nodes[1:-1] if not n.smooth]
         for i, (run, w) in enumerate(zip(runs, widths)):
@@ -331,6 +461,12 @@ def outline(glyph, brush):
                 shapes.append(ribbon(run, w * (1 - f), w * (1 + f)))
             if i:
                 shapes.append(corner(runs[i - 1], run, widths[i - 1], w, corners[i - 1].rounded))
+    for ends in joints:  # 2本の端が出会う角を、1本の折れ線と同じように埋める
+        (r0, w0), (r1, w1) = (
+            ([warp(p) for p in (runs[-1] if end else runs[0][::-1])],
+             widths[-end] * (1 + (FLARE if end else -FLARE) * (len(runs) == 1)))
+            for (runs, widths), end in ((lines[plain[i]], end) for i, end in ends))
+        shapes.append(corner(r0, r1[::-1], w0, w1, False))
     shape = unary_union(shapes)
     shape = shape.buffer(-SOFT).buffer(2 * SOFT).buffer(-SOFT)
     # 線の重なりでできた、ごく小さい穴はつぶす
@@ -349,7 +485,7 @@ def draw(shape, height, adv, scale):
         poly = orient(Polygon(
             [((x - x0) * scale + SIDE, mid + (height / 2 - y) * scale) for x, y in poly.exterior.coords],
             [[((x - x0) * scale + SIDE, mid + (height / 2 - y) * scale) for x, y in r.coords] for r in poly.interiors],
-        ).simplify(0.6), -1)
+        ).simplify(0.3), -1)
         for ring in (poly.exterior, *poly.interiors):
             pts = [(round(x), round(y)) for x, y in ring.coords[:-1]]
             pts = [p for i, p in enumerate(pts) if p != pts[i - 1]]
