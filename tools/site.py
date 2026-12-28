@@ -2,6 +2,7 @@
 
   site/glyphs.js  収録字の一覧と、各字の骨格(フォント座標の細い線)
   site/bira-*.jpg 実物のビラの切り抜き
+  site/real/*.jpg 1字ずつの実物(skeleton/refs.tsv から。ファイル名は文字コード)
 
 使い方: python3 tools/site.py   (フォントを作り直した後に実行する)
 """
@@ -36,6 +37,28 @@ def path(shape, x0, height, side):
     return "".join(out)
 
 
+def real(chars):
+    """台帳の実物を1字ずつ切り抜く。実物が複数ある字は、いちばん大きく写ったものを使う。"""
+    best = {}
+    for line in open(ROOT / "skeleton/refs.tsv", encoding="utf-8"):
+        if line.startswith("#"):
+            continue
+        char, image, *box = line.rstrip("\n").split("\t")
+        x, y, w, h = map(int, box[:4])
+        if char in chars and not box[4].startswith("略字") and w * h > best.get(char, (0,))[0]:
+            best[char] = (w * h, image, (x - 6, y - 6, x + w + 6, y + h + 6))
+    out = ROOT / "site/real"
+    out.mkdir(exist_ok=True)
+    for old in out.glob("*.jpg"):
+        old.unlink()
+    for char, (_, image, box) in best.items():
+        im = Image.open(ROOT / f"images/{image}.jpg").convert("RGB")
+        im = im.crop((max(box[0], 0), max(box[1], 0), min(box[2], im.width), min(box[3], im.height)))
+        im.thumbnail((480, 480))
+        im.save(out / f"{ord(char):x}.jpg", quality=82)
+    return "".join(sorted(best))
+
+
 def main():
     brush = B.WEIGHTS["Regular"][0]
     rows, alt = [], ""
@@ -55,8 +78,9 @@ def main():
                      path(B.outline(g, line), 0 if g.adv else shape.bounds[0], height, brush.side)])
     # 記号、ひらがな、カタカナ、漢字の順
     rows.sort(key=lambda r: ("ぁ" <= r[0] <= "ヺ") + 2 * ("一" <= r[0] <= "鿿"))
+    shown = real({r[0] for r in rows})
     (ROOT / "site/glyphs.js").write_text(
-        f"const ALT={json.dumps(alt, ensure_ascii=False)};\nconst GLYPHS={json.dumps(rows, ensure_ascii=False, separators=(',', ':'))};\n",
+        f"const ALT={json.dumps(alt, ensure_ascii=False)};\nconst REAL={json.dumps(shown, ensure_ascii=False)};\nconst GLYPHS={json.dumps(rows, ensure_ascii=False, separators=(',', ':'))};\n",
         encoding="utf-8")
     for name, (image, x, y, w, h) in CROPS.items():
         Image.open(ROOT / f"images/{image}.jpg").convert("RGB").crop((x, y, x + w, y + h)).save(

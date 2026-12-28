@@ -68,15 +68,22 @@ figcaption{font-size:14px;color:var(--dim);margin-top:8px}
 .filter .seg{border-color:#111}.filter .seg label:has(:checked){background:#111;color:#fff}
 .filter .seg label:has(:focus-visible){outline-color:#1557ff}
 #list{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));border:solid var(--rule);border-width:1px 0 0 1px}
-#list button{font:400 46px/1 Geba;aspect-ratio:1;border:solid var(--rule);border-width:0 1px 1px 0;background:none;color:inherit;padding:0;cursor:pointer}
-#list.heavy button{font-weight:900;font-size:42px}
-#list button:hover{background:var(--red);color:#fff}
-dialog{border:0;padding:0;width:min(880px,calc(100vw - 32px));background:#fff;color:#111;box-shadow:12px 12px 0 #8d120d}
-dialog::backdrop{background:#d5231ce6}
-dialog>div{padding:clamp(16px,3vw,32px)}
-dialog .steps{margin-top:0}dialog .steps figcaption{color:#111;font-size:15px}
-dialog p{margin:16px 0 0}
-.close{font:inherit;font-weight:700;min-height:44px;padding:0 20px;background:#111;color:#fff;border:0;margin-top:20px;cursor:pointer}
+#list>button{font:400 46px/1 Geba;aspect-ratio:1;border:solid var(--rule);border-width:0 1px 1px 0;background:none;color:inherit;padding:0;cursor:pointer}
+#list.heavy>button{font-weight:900;font-size:42px}
+#list>button:hover,#list>button[aria-expanded=true]{background:var(--red);color:#fff}
+#open{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;border:solid var(--rule);border-width:0 1px 1px 0;scroll-margin:80px 0 16px}
+#open.one{grid-template-columns:1fr}
+#open>div{position:relative;height:clamp(230px,34vw,440px)}
+#open .now{display:grid;grid-template-rows:minmax(0,1fr) 48px}
+#open .bira{border-right:1px solid var(--rule);padding:24px}
+#open img{display:block;width:100%;height:100%;object-fit:contain}
+#open svg{display:block;width:100%;height:100%;padding:24px}
+#open .two{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--rule)}
+#open button{font-family:inherit;font-weight:700;font-size:15px;line-height:1;color:inherit;background:none;border:0;padding:0;cursor:pointer;aspect-ratio:auto}
+#open .two button+button{border-left:1px solid var(--rule)}
+#open button:hover{background:var(--red);color:#fff}
+#open .x{position:absolute;top:0;right:0;width:48px;height:48px;font-size:26px;font-weight:400}
+#open .guess{position:absolute;top:12px;left:16px;font-size:14px}
 
 .get{background:var(--red);color:#fff}
 .dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2.5vw,32px);margin:28px auto 32px}
@@ -95,8 +102,10 @@ footer p{max-width:52em}
 .wide{grid-column:1/-1}
 }
 @media(max-width:560px){
-.steps{gap:10px}.steps figcaption,dialog .steps figcaption{font-size:13px;line-height:1.5}.steps b{font-size:16px}
-#list{grid-template-columns:repeat(auto-fill,minmax(54px,1fr))}#list button{font-size:38px}#list.heavy button{font-size:34px}
+.steps{gap:10px}.steps figcaption{font-size:13px;line-height:1.5}.steps b{font-size:16px}
+#list{grid-template-columns:repeat(auto-fill,minmax(54px,1fr))}#list>button{font-size:38px}#list.heavy>button{font-size:34px}
+.filter .seg label{padding:0 10px;font-size:14px;white-space:nowrap}
+#open .bira{padding:14px}#open svg{padding:40px 14px 12px}#open .two button{font-size:12px}
 .dl{grid-template-columns:minmax(0,1fr)}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
@@ -148,7 +157,7 @@ footer p{max-width:52em}
 
 <section class="band" id="all">
   <h2>収録字の一覧</h2>
-  <p><span id="count"></span>字を押すと、骨格と2種類の太さが見られます。</p>
+  <p><span id="count"></span>字を押すと、大きく開きます。</p>
   <div class="filter">
     <span class="seg" id="kind"></span>
     <span class="seg"><label><input type="radio" name="lw" value="400" checked>標準</label><label><input type="radio" name="lw" value="900">極太</label></span>
@@ -169,11 +178,9 @@ footer p{max-width:52em}
 </main>
 
 <footer class="band">
-  <p>ビラの画像: 東北大学史料館<a href="https://touda.tohoku.ac.jp/">「長い1960年代」デジタルアーカイブ</a>(後藤斉収集資料 学生運動関係ビラ、1976年頃)、CC BY。見出しの部分を切り抜いて掲載しています。</p>
+  <p>ビラの画像: 東北大学史料館<a href="https://touda.tohoku.ac.jp/">「長い1960年代」デジタルアーカイブ</a>(後藤斉収集資料 学生運動関係ビラ、1976年頃。秋山義和収集ビラ集、1969〜70年)、<a href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a>。見出しや字の部分を切り抜いて掲載しています。</p>
   <p>骨格データと生成プログラムは<a href="https://github.com/gebamoji-font/gebamoji-font">GitHub</a>で公開しています。</p>
 </footer>
-
-<dialog id="dlg" aria-label="字の詳細"><div><div class="steps" id="detail"></div><p id="about"></p><button class="close" id="close" type="button">閉じる</button></div></dialog>
 
 <script src="site/glyphs.js"></script>
 <script>
@@ -219,20 +226,44 @@ const num=k=>GLYPHS.filter(g=>kinds[k](g[0])).length;
 $('count').textContent=`漢字${num('漢字')}字と、ひらがな・カタカナ・数字・記号${GLYPHS.length-num('漢字')}字が入っています。`;
 $('kind').innerHTML=Object.keys(kinds).map((k,i)=>`<label><input type="radio" name="kind" value="${k}"${i?'':' checked'}>${k}</label>`).join('');
 const list=$('list');
+let picked=null, thick=false, bone=true;
 const show=()=>{
   const k=document.querySelector('[name=kind]:checked').value;
+  picked=null;
   list.innerHTML=GLYPHS.filter(g=>kinds[k](g[0])).map(g=>`<button type="button">${g[0]}</button>`).join('');
 };
 show(); $('kind').addEventListener('change',show);
 document.querySelectorAll('[name=lw]').forEach(r=>r.addEventListener('change',()=>list.classList.toggle('heavy',r.value==='900')));
+// 選んだ字を、その行のすぐ下に開く
+const drawNow=()=>{
+  const c=picked.textContent, w=thick?900:720;
+  $('open').querySelector('svg').outerHTML=`<svg viewBox="0 0 ${w} 1000" role="img" aria-label="${c}"><text y="880" font-family="Geba" font-size="1000" font-weight="${thick?900:400}">${c}</text>${bone&&!thick?`<path d="${byChar.get(c)[2]}" fill="#d5231c" stroke="#d5231c" stroke-width="6"/>`:''}</svg>`;
+  $('thick').textContent=thick?'標準で見る':'極太で見る';
+  $('bone').textContent=bone&&!thick?'骨格を消す':'骨格を出す';
+};
+const place=()=>{
+  const row=[...list.children].filter(b=>b.id!=='open'&&b.offsetTop===picked.offsetTop);
+  row.at(-1).after(panel);
+};
+const panel=document.createElement('div'); panel.id='open';
+const shut=()=>{panel.remove();picked?.setAttribute('aria-expanded','false');picked=null};
+const openUp=b=>{
+  const c=b.textContent, real=REAL.includes(c);
+  shut(); picked=b; b.setAttribute('aria-expanded','true');
+  panel.className=real?'':'one';
+  panel.innerHTML=(real?`<div class="bira"><img src="site/real/${c.codePointAt(0).toString(16)}.jpg" alt="実物のビラの「${c}」"></div>`:'')
+    +`<div class="now"><svg></svg>${byChar.get(c)[1]?'':'<span class="guess">推定した形</span>'}<button class="x" type="button" aria-label="閉じる">×</button><div class="two"><button id="thick" type="button"></button><button id="bone" type="button"></button></div></div>`;
+  place(); drawNow(); panel.scrollIntoView({block:'nearest'});
+};
 list.addEventListener('click',e=>{
-  const c=e.target.closest('button')?.textContent; if(!c)return;
-  steps(c,$('detail'));
-  $('about').textContent=(byChar.get(c)[1]?`「${c}」は、実物のビラの字と見くらべて形を決めました。`:`「${c}」は、実物と照合していません。部品と規則から推定した形です。`)+(ALT.includes(c)?'略字もあります。':'');
-  $('dlg').showModal();
+  const b=e.target.closest('button'); if(!b)return;
+  if(b.id==='thick'){thick=!thick;drawNow()}
+  else if(b.id==='bone'){if(thick){thick=false;bone=true}else bone=!bone;drawNow()}
+  else if(b.className==='x'||b===picked){const p=picked;shut();p.focus()}
+  else openUp(b);
 });
-$('close').onclick=()=>$('dlg').close();
-$('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
+list.addEventListener('keydown',e=>{if(e.key==='Escape'&&picked){const p=picked;shut();p.focus()}});
+new ResizeObserver(()=>{if(picked){panel.remove();place()}}).observe(list);
 
 write(); document.fonts.load('900 100px Geba','字').then(fit); document.fonts.ready.then(fit);
 }
