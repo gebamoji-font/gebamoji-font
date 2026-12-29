@@ -611,12 +611,15 @@ def shape_glyph(job):
     return draw(shape, height, 0, size, side), plain
 
 
-TWINS = {"!": "！", "？": "?", **{str(n): chr(0xFF10 + n) for n in range(10)}}  # 全角と半角で同じ字形を使う
+TWINS = {"!": "！", "？": "?", **{str(n): chr(0xFF10 + n) for n in range(10)},  # 全角と半角で同じ字形を使う
+        "（": "(", "）": ")", "［": "[", "］": "]", "－": "-−‐", "―": "—─", "＝": "=",
+        "～": "~〜", "…": "⋯", "：": ":", "．": ".", "，": ",", "’": "'", "”": "\"",
+        "／": "/", "＋": "+", "％": "%", "＆": "&", "〇": "○", "￥": "¥"}
 SOURCES = ["skeleton/a-type.txt", "skeleton/a-type-kana.txt", "skeleton/a-type-kanji.txt",
            "skeleton/a-type-batch1.txt", "skeleton/a-type-batch2.txt",
            "skeleton/a-type-batch3.txt", "skeleton/a-type-batch4.txt",
            "skeleton/a-type-batch5.txt", "skeleton/a-type-batch6.txt",
-           "skeleton/a-type-batch7.txt"]
+           "skeleton/a-type-batch7.txt", "skeleton/a-type-marks.txt"]
 
 
 def build(src, dst, style="Regular"):
@@ -646,8 +649,8 @@ def build(src, dst, style="Regular"):
             subs[g.tag].append((base, name))
         else:
             cmap[ord(g.char)] = name
-            if g.char in TWINS:
-                cmap[ord(TWINS[g.char])] = name
+            for twin in TWINS.get(g.char, ""):
+                cmap[ord(twin)] = name
         if vertical and (g.tag or g.char not in own):
             add(f"{name}.vert", vertical)
             subs["vert"].append((name, f"{name}.vert"))
