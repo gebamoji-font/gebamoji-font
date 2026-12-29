@@ -22,14 +22,14 @@
 剤	a-type-batch5.txt	よい				
 剰	a-type-batch5.txt	よい				
 劣	a-type-batch5.txt	よい				
-勅	a-type-batch5.txt	よい				
+勅	a-type-batch5.txt	直す	重なり	両方	「束」と「力」が重なっていた	直した
 双	a-type-batch5.txt	よい				
-叙	a-type-batch5.txt	よい				
-召	a-type-batch5.txt	よい				
-吉	a-type-batch5.txt	よい				
+叙	a-type-batch5.txt	直す	比率	両方	「余」が細く別の部品に見えた。左を広げた	直した
+召	a-type-batch5.txt	直す	重なり	両方	「刀」のはねが「口」に重なっていた	直した
+吉	a-type-batch5.txt	直す	重なり	両方	「士」の下の横画が「口」に入り「古」に見えた	直した
 吐	a-type-batch5.txt	よい				
 吟	a-type-batch5.txt	よい				
-含	a-type-batch5.txt	よい				
+含	a-type-batch5.txt	直す	重なり	両方	「今」の最後の画が「口」に入っていた	直した
 吹	a-type-batch5.txt	よい				
 呪	a-type-batch5.txt	よい				
 咽	a-type-batch5.txt	よい				
@@ -200,7 +200,7 @@
 緒	a-type-batch5.txt	よい				
 締	a-type-batch5.txt	よい				
 緩	a-type-batch5.txt	よい				
-緻	a-type-batch5.txt	直す	重なり	両方	「致」の「至」と「攵」が接して重なり気味	直した
+緻	a-type-batch5.txt	直す	つぶれ	両方	糸へんの下の3本がくっついていた。糸へん、至、攵の間をあけた	直した
 繕	a-type-batch5.txt	よい				
 肌	a-type-batch5.txt	よい				
 肘	a-type-batch5.txt	よい				
@@ -223,13 +223,13 @@
 苛	a-type-batch5.txt	よい				
 茎	a-type-batch5.txt	よい				
 菓	a-type-batch5.txt	よい				
-萎	a-type-batch5.txt	直す	重なり	両方	「禾」と「女」の間が狭くくっつき気味	直した
+萎	a-type-batch5.txt	直す	重なり	両方	草かんむりと「禾」がくっついていた。照合済みの「委」を使って離した	直した
 薪	a-type-batch5.txt	よい				
 袖	a-type-batch5.txt	よい				
 裕	a-type-batch5.txt	よい				
 裸	a-type-batch5.txt	よい				
 裾	a-type-batch5.txt	よい				
-襟	a-type-batch5.txt	よい				
+襟	a-type-batch5.txt	直す	つぶれ	極太だけ	「林」がつぶれていた。2つの「木」を離した	直した
 訂	a-type-batch5.txt	よい				
 詠	a-type-batch5.txt	よい				
 詮	a-type-batch5.txt	よい				
@@ -242,7 +242,7 @@
 謎	a-type-batch5.txt	よい				
 貢	a-type-batch5.txt	よい				
 販	a-type-batch5.txt	よい				
-貪	a-type-batch5.txt	よい				
+貪	a-type-batch5.txt	直す	重なり	両方	「今」の最後の画が「貝」に入っていた	直した
 貼	a-type-batch5.txt	よい				
 賂	a-type-batch5.txt	よい				
 賄	a-type-batch5.txt	よい				
@@ -314,7 +314,7 @@
 凡	a-type-batch6.txt	よい				
 且	a-type-batch6.txt	よい				
 丙	a-type-batch6.txt	よい				
-乞	a-type-batch6.txt	よい				
+乞	a-type-batch6.txt	直す	つぶれ	両方	「乙」の下が三角の塊になっていた	直した
 乾	a-type-batch6.txt	よい				
 企	a-type-batch6.txt	よい				
 但	a-type-batch6.txt	よい				
@@ -322,8 +322,8 @@
 併	a-type-batch6.txt	よい				
 侯	a-type-batch6.txt	よい				
 俊	a-type-batch6.txt	よい				
-偵	a-type-batch6.txt	よい				
-偶	a-type-batch6.txt	よい				
+偵	a-type-batch6.txt	直す	別の形	両方	「貞」の上の画が長く斜めに伸びていた。短い横画にした	直した
+偶	a-type-batch6.txt	直す	重なり	極太だけ	部品「禺」の上と下がくっついていた	直した
 傍	a-type-batch6.txt	よい				
 傲	a-type-batch6.txt	直す	つぶれ	両方	中央の「敖」が狭く詰まり、「士」と「方」の画がくっついて読みづらい	直した
 傾	a-type-batch6.txt	よい				
@@ -354,7 +354,7 @@
 喉	a-type-batch6.txt	よい				
 喝	a-type-batch6.txt	よい				
 嗅	a-type-batch6.txt	よい				
-嚇	a-type-batch6.txt	直す	つぶれ	両方	右側の2つの「赤」が横に詰まり、下の画が塊になって数えられない	直した
+嚇	a-type-batch6.txt	直す	つぶれ	両方	2つの「赤」がくっついていた。幅を分け直した	直した
 囚	a-type-batch6.txt	よい				
 圏	a-type-batch6.txt	よい				
 坑	a-type-batch6.txt	よい				
@@ -363,10 +363,10 @@
 塁	a-type-batch6.txt	よい				
 塗	a-type-batch6.txt	よい				
 塾	a-type-batch6.txt	よい				
-墜	a-type-batch6.txt	よい				
-墨	a-type-batch6.txt	直す	つぶれ	極太だけ	上の「黒」の「田」の白が極太でつぶれかけている	直した
+墜	a-type-batch6.txt	直す	重なり	極太だけ	「隊」と「土」がくっついていた	直した
+墨	a-type-batch6.txt	直す	つぶれ	極太だけ	「黒」の上の白がつぶれていた。横画の間を広げた	直した
 壁	a-type-batch6.txt	よい				
-壇	a-type-batch6.txt	直す	つぶれ	極太だけ	右の「亶」の「回」と「旦」が極太で詰まり白がつぶれかけている	直した
+壇	a-type-batch6.txt	直す	重なり	極太だけ	「回」と「旦」がくっついていた。中の小さい口は横画1本にした	直した
 壮	a-type-batch6.txt	よい				
 壱	a-type-batch6.txt	よい				
 奇	a-type-batch6.txt	よい				
@@ -406,15 +406,15 @@
 恥	a-type-batch6.txt	直す	別の形	両方	右の「心」が縦長に押しつぶされて変形しており、「心」に見えない	直した
 悟	a-type-batch6.txt	よい				
 悦	a-type-batch6.txt	よい				
-悼	a-type-batch6.txt	よい				
+悼	a-type-batch6.txt	直す	別の形	両方	「卓」の上の画が長く斜めに伸びていた。短い横画にした	直した
 惑	a-type-batch6.txt	よい				
 惰	a-type-batch6.txt	よい				
-愉	a-type-batch6.txt	よい				
-愚	a-type-batch6.txt	よい				
+愉	a-type-batch6.txt	直す	比率	両方	「刂」が横に伸びて別の形に見えた	直した
+愚	a-type-batch6.txt	直す	重なり	両方	「禺」の上と下が重なっていた	直した
 慰	a-type-batch6.txt	よい				
 憩	a-type-batch6.txt	よい				
 懲	a-type-batch6.txt	よい				
-扇	a-type-batch6.txt	よい				
+扇	a-type-batch6.txt	直す	重なり	両方	「羽」が「戸」に重なっていた	直した
 拐	a-type-batch6.txt	よい				
 拳	a-type-batch6.txt	よい				
 振	a-type-batch6.txt	よい				
@@ -435,11 +435,11 @@
 旨	a-type-batch6.txt	よい				
 旬	a-type-batch6.txt	よい				
 昆	a-type-batch6.txt	よい				
-晶	a-type-batch6.txt	よい				
+晶	a-type-batch6.txt	直す	比率	両方	右下の「日」が大きく重なっていた。3つを同じ形にそろえた	直した
 曇	a-type-batch6.txt	直す	つぶれ	両方	上の「日」と中段の「雨」が上下に押しつぶされ白が消えかけている	直した
 替	a-type-batch6.txt	よい				
 朕	a-type-batch6.txt	よい				
-朴	a-type-batch6.txt	よい				
+朴	a-type-batch6.txt	直す	重なり	両方	「卜」が木へんにくっついていた	直した
 杉	a-type-batch6.txt	よい				
 析	a-type-batch6.txt	よい				
 枠	a-type-batch6.txt	よい				
@@ -449,7 +449,7 @@
 棋	a-type-batch6.txt	よい				
 欺	a-type-batch6.txt	よい				
 款	a-type-batch6.txt	よい				
-歳	a-type-batch6.txt	よい				
+歳	a-type-batch6.txt	直す	重なり	両方	「戌」と中の画がくっついていた	直した
 殉	a-type-batch6.txt	よい				
 殊	a-type-batch6.txt	よい				
 殖	a-type-batch6.txt	よい				
@@ -458,7 +458,7 @@
 毀	a-type-batch6.txt	よい				
 氾	a-type-batch6.txt	よい				
 汎	a-type-batch6.txt	よい				
-沼	a-type-batch6.txt	よい				
+沼	a-type-batch6.txt	直す	重なり	両方	部品「召」の「刀」のはねが「口」に重なっていた	直した
 泥	a-type-batch6.txt	よい				
 浦	a-type-batch6.txt	よい				
 涯	a-type-batch6.txt	よい				
@@ -466,7 +466,7 @@
 渇	a-type-batch6.txt	よい				
 渋	a-type-batch6.txt	よい				
 渓	a-type-batch6.txt	よい				
-滅	a-type-batch6.txt	よい				
+滅	a-type-batch6.txt	直す	重なり	両方	「火」が「戌」に重なっていた	直した
 滴	a-type-batch6.txt	よい				
 漏	a-type-batch6.txt	直す	つぶれ	極太だけ	尸の下の「雨」の中の点4つが極太で縦画・横画とほぼくっつき、中の白が極めて細く画を数えにくい	直した
 漠	a-type-batch6.txt	よい				
@@ -487,7 +487,7 @@
 琴	a-type-batch6.txt	直す	つぶれ	両方	下の「今」の屋根と上の「王」2つの間が詰まり、「今」の中もつぶれて黒い塊のように見える	直した
 璧	a-type-batch6.txt	よい				
 畔	a-type-batch6.txt	よい				
-畝	a-type-batch6.txt	直す	つぶれ	両方	左側「田」の中が左右に狭く、縦・横の白が標準・極太ともつぶれかけて画を数えにくい	直した
+畝	a-type-batch6.txt	直す	重なり	極太だけ	「亠」が長く「田」とくっついていた。「田」を大きくして離した	直した
 畳	a-type-batch6.txt	よい				
 疫	a-type-batch6.txt	よい				
 疲	a-type-batch6.txt	よい				
@@ -516,16 +516,16 @@
 索	a-type-batch6.txt	よい				
 紫	a-type-batch6.txt	よい				
 累	a-type-batch6.txt	よい				
-紹	a-type-batch6.txt	よい				
+紹	a-type-batch6.txt	直す	重なり	両方	部品「召」の「刀」のはねが「口」に重なっていた	直した
 網	a-type-batch6.txt	よい				
 繰	a-type-batch6.txt	よい				
-罰	a-type-batch6.txt	直す	比率	両方	下左の「言」が小さく左に寄り、「刂」の上下が空いて配置が不格好	直した
+罰	a-type-batch6.txt	直す	つぶれ	両方	「言」の横画がくっついていた。「言」を広げ、「刂」を右に寄せた	直した
 罵	a-type-batch6.txt	よい				
 罷	a-type-batch6.txt	よい				
 羅	a-type-batch6.txt	よい				
 羨	a-type-batch6.txt	よい				
 翁	a-type-batch6.txt	よい				
-翻	a-type-batch6.txt	よい				
+翻	a-type-batch6.txt	直す	つぶれ	両方	「羽」が細く点がつぶれていた	直した
 聴	a-type-batch6.txt	よい				
 脂	a-type-batch6.txt	よい				
 脅	a-type-batch6.txt	直す	重なり	両方	上の3つの「力」が重なりくっつき、形が崩れている	直した
@@ -556,17 +556,17 @@
 袋	a-type-batch6.txt	よい				
 褐	a-type-batch6.txt	よい				
 触	a-type-batch6.txt	よい				
-訃	a-type-batch6.txt	よい				
+訃	a-type-batch6.txt	直す	重なり	両方	「卜」が「言」にくっついていた	直した
 診	a-type-batch6.txt	よい				
 詐	a-type-batch6.txt	よい				
-詔	a-type-batch6.txt	よい				
+詔	a-type-batch6.txt	直す	重なり	両方	部品「召」の「刀」のはねが「口」に重なっていた	直した
 詣	a-type-batch6.txt	よい				
-誓	a-type-batch6.txt	直す	つぶれ	極太だけ	下の「言」の横画の間が極太でつぶれかけ、画を数えにくい	直した
-諭	a-type-batch6.txt	よい				
+誓	a-type-batch6.txt	直す	つぶれ	極太だけ	下の「言」の横画がくっついていた。横画の間を広げた	直した
+諭	a-type-batch6.txt	直す	比率	両方	「刂」が横に伸びて別の形に見えた	直した
 諮	a-type-batch6.txt	よい				
 謁	a-type-batch6.txt	よい				
-謄	a-type-batch6.txt	よい				
-謡	a-type-batch6.txt	よい				
+謄	a-type-batch6.txt	直す	つぶれ	両方	右上がつぶれていた。高さの配分を直した	直した
+謡	a-type-batch6.txt	直す	重なり	両方	右の部品が「言」に重なり、形も違っていた	直した
 譜	a-type-batch6.txt	よい				
 賓	a-type-batch6.txt	直す	つぶれ	両方	中の「少」と「貝」の白がつぶれかけ、画を数えにくい	直した
 距	a-type-batch6.txt	よい				
@@ -576,7 +576,7 @@
 辛	a-type-batch6.txt	よい				
 辣	a-type-batch6.txt	よい				
 辱	a-type-batch6.txt	よい				
-遇	a-type-batch6.txt	よい				
+遇	a-type-batch6.txt	直す	重なり	両方	「禺」の上と下が重なっていた。部品「禺」を直した	直した
 避	a-type-batch6.txt	直す	つぶれ	極太だけ	「辟」の「口」と「辛」が極太で狭くつぶれかけ、画を数えにくい	直した
 邪	a-type-batch6.txt	よい				
 邸	a-type-batch6.txt	よい				
@@ -590,25 +590,25 @@
 閥	a-type-batch6.txt	よい				
 陵	a-type-batch6.txt	よい				
 陶	a-type-batch6.txt	よい				
-隅	a-type-batch6.txt	よい				
+隅	a-type-batch6.txt	直す	重なり	極太だけ	部品「禺」の上と下がくっついていた	直した
 隆	a-type-batch6.txt	よい				
 隙	a-type-batch6.txt	よい				
 隻	a-type-batch6.txt	よい				
 雅	a-type-batch6.txt	よい				
-雇	a-type-batch6.txt	よい				
-雌	a-type-batch6.txt	よい				
+雇	a-type-batch6.txt	直す	重なり	両方	「隹」が「戸」に重なっていた	直した
+雌	a-type-batch6.txt	直す	重なり	両方	「止」と「匕」がくっついていた	直した
 雰	a-type-batch6.txt	よい				
 零	a-type-batch6.txt	直す	つぶれ	両方	雨かんむりの下の「令」の横画・折れ・点がくっつき、白がつぶれて画を数えにくい	直した
 震	a-type-batch6.txt	よい				
 霜	a-type-batch6.txt	よい				
 霧	a-type-batch6.txt	直す	つぶれ	両方	雨かんむりの下の「務」が混み合い、左の「矛」と右の「攵」と下の「力」がくっついて白がつぶれかけている	直した
-靴	a-type-batch6.txt	よい				
+靴	a-type-batch6.txt	直す	重なり	両方	「化」の2つの部品がくっついていた	直した
 韻	a-type-batch6.txt	よい				
 須	a-type-batch6.txt	よい				
 飾	a-type-batch6.txt	よい				
 餅	a-type-batch6.txt	よい				
 騒	a-type-batch6.txt	よい				
-騰	a-type-batch6.txt	よい				
+騰	a-type-batch6.txt	直す	つぶれ	両方	右上がつぶれていた。高さの配分を直した	直した
 骸	a-type-batch6.txt	よい				
 鬼	a-type-batch6.txt	よい				
 鮮	a-type-batch6.txt	よい				
@@ -673,16 +673,16 @@
 奉	a-type-batch7.txt	よい				
 契	a-type-batch7.txt	よい				
 奔	a-type-batch7.txt	よい				
-奥	a-type-batch7.txt	直す	画の数	両方	「冂」の中の「米」の点・払いが欠けて「十」に見える	直した
+奥	a-type-batch7.txt	直す	つぶれ	極太だけ	中の「米」の白がつぶれていた。囲みを広げた	直した
 妊	a-type-batch7.txt	よい				
 妖	a-type-batch7.txt	よい				
 嫌	a-type-batch7.txt	よい				
 孔	a-type-batch7.txt	よい				
 孤	a-type-batch7.txt	よい				
 寝	a-type-batch7.txt	よい				
-寡	a-type-batch7.txt	よい				
+寡	a-type-batch7.txt	直す	つぶれ	極太だけ	中の横画がくっついていた	直した
 寿	a-type-batch7.txt	よい				
-尽	a-type-batch7.txt	よい				
+尽	a-type-batch7.txt	直す	重なり	両方	下の2つの点がつながっていた	直した
 屯	a-type-batch7.txt	よい				
 峡	a-type-batch7.txt	よい				
 峰	a-type-batch7.txt	よい				
@@ -696,8 +696,8 @@
 廊	a-type-batch7.txt	よい				
 廷	a-type-batch7.txt	よい				
 弄	a-type-batch7.txt	よい				
-弊	a-type-batch7.txt	よい				
-幣	a-type-batch7.txt	よい				
+弊	a-type-batch7.txt	直す	つぶれ	極太だけ	左上の点が枠とくっついていた	直した
+幣	a-type-batch7.txt	直す	つぶれ	極太だけ	左上の点が枠とくっついていた	直した
 弐	a-type-batch7.txt	よい				
 弔	a-type-batch7.txt	よい				
 弦	a-type-batch7.txt	よい				
@@ -756,7 +756,7 @@
 添	a-type-batch7.txt	よい				
 湾	a-type-batch7.txt	よい				
 湿	a-type-batch7.txt	よい				
-溝	a-type-batch7.txt	直す	つぶれ	極太だけ	右上の「冓」の格子部分の白が極太でつぶれかけている	直した
+溝	a-type-batch7.txt	直す	つぶれ	極太だけ	「冓」の上の横画3本がくっついていた。「構」と同じ間隔にした	直した
 滝	a-type-batch7.txt	よい				
 滞	a-type-batch7.txt	よい				
 漆	a-type-batch7.txt	よい				
@@ -767,7 +767,7 @@
 猟	a-type-batch7.txt	よい				
 獣	a-type-batch7.txt	よい				
 玄	a-type-batch7.txt	よい				
-璃	a-type-batch7.txt	よい				
+璃	a-type-batch7.txt	直す	重なり	両方	右の上の枠と下の枠が重なっていた	直した
 璽	a-type-batch7.txt	直す	重なり	両方	上の爾の内部がくっついて塊になり、下の玉とも接近しすぎている	直した
 瓦	a-type-batch7.txt	よい				
 瓶	a-type-batch7.txt	よい				
@@ -784,7 +784,7 @@
 矯	a-type-batch7.txt	よい				
 硫	a-type-batch7.txt	よい				
 碑	a-type-batch7.txt	よい				
-磨	a-type-batch7.txt	よい				
+磨	a-type-batch7.txt	直す	つぶれ	極太だけ	「林」がつぶれていた	直した
 禍	a-type-batch7.txt	よい				
 稽	a-type-batch7.txt	よい				
 穂	a-type-batch7.txt	よい				
@@ -819,7 +819,7 @@
 葬	a-type-batch7.txt	よい				
 蓄	a-type-batch7.txt	よい				
 蔑	a-type-batch7.txt	よい				
-蔽	a-type-batch7.txt	よい				
+蔽	a-type-batch7.txt	直す	つぶれ	極太だけ	左の点が枠とくっついていた	直した
 薄	a-type-batch7.txt	よい				
 薦	a-type-batch7.txt	直す	画の数	両方	一番下の「灬」(4点)が抜けている	直した
 虚	a-type-batch7.txt	よい				
@@ -836,10 +836,10 @@
 誉	a-type-batch7.txt	よい				
 謙	a-type-batch7.txt	よい				
 謹	a-type-batch7.txt	よい				
-豚	a-type-batch7.txt	よい				
-豪	a-type-batch7.txt	よい				
+豚	a-type-batch7.txt	直す	別の形	両方	部品「豕」の払いが足りなかった。部品を直した	直した
+豪	a-type-batch7.txt	直す	別の形	両方	部品「豕」の払いが足りなかった。部品を直した	直した
 貌	a-type-batch7.txt	よい				
-購	a-type-batch7.txt	直す	つぶれ	極太だけ	右上の「冓」の格子部分の白が極太でつぶれかけている	直した
+購	a-type-batch7.txt	直す	つぶれ	極太だけ	「冓」の上の横画3本がくっついていた。「構」と同じ間隔にした	直した
 跡	a-type-batch7.txt	よい				
 践	a-type-batch7.txt	よい				
 踊	a-type-batch7.txt	よい				
@@ -869,7 +869,7 @@
 隔	a-type-batch7.txt	よい				
 隣	a-type-batch7.txt	よい				
 需	a-type-batch7.txt	よい				
-霊	a-type-batch7.txt	直す	別の形	両方	下の「ヨ」が抜けたように見え、普通の「霊」の下部と形が違う	直した
+霊	a-type-batch7.txt	直す	別の形	両方	雨の下に余分な縦の線があった。横画2本と「业」と底の横画に分けた	直した
 頓	a-type-batch7.txt	よい				
 頰	a-type-batch7.txt	よい				
 顎	a-type-batch7.txt	よい				
@@ -902,12 +902,12 @@
 堅	a-type-batch7.txt	よい				
 堕	a-type-batch7.txt	よい				
 壌	a-type-batch7.txt	直す	つぶれ	両方	右の「襄」の中央（「口口」と「井」の部分）が上下に詰まって白がつぶれ、画を数えられない	直した
-威	a-type-batch7.txt	よい				
+威	a-type-batch7.txt	直す	重なり	両方	「女」が周りの画とくっついていた	直した
 嬢	a-type-batch7.txt	直す	つぶれ	両方	右の「襄」の中央（「口口」と「井」の部分）が上下に詰まって白がつぶれ、画を数えられない	直した
 履	a-type-batch7.txt	よい				
 慮	a-type-batch7.txt	よい				
 戚	a-type-batch7.txt	よい				
-戴	a-type-batch7.txt	よい				
+戴	a-type-batch7.txt	直す	重なり	両方	「異」が右の斜めの画に重なっていた	直した
 扉	a-type-batch7.txt	よい				
 欄	a-type-batch7.txt	直す	つぶれ	極太だけ	右の「門」の中の「東」が極太で詰まり白がつぶれかけている	直した
 漸	a-type-batch7.txt	よい				
@@ -934,7 +934,7 @@
 贈	a-type-batch7.txt	よい				
 赴	a-type-batch7.txt	よい				
 超	a-type-batch7.txt	よい				
-趣	a-type-batch7.txt	よい				
+趣	a-type-batch7.txt	直す	重なり	両方	「取」の「又」が「耳」とくっついていた	直した
 載	a-type-batch7.txt	よい				
 輩	a-type-batch7.txt	よい				
 遮	a-type-batch7.txt	よい				
@@ -943,6 +943,6 @@
 随	a-type-batch7.txt	よい				
 髄	a-type-batch7.txt	よい				
 響	a-type-batch7.txt	よい				
-驚	a-type-batch7.txt	よい				
+驚	a-type-batch7.txt	直す	つぶれ	極太だけ	「敬」の左がつぶれていた	直した
 麓	a-type-batch7.txt	直す	つぶれ	両方	上の「林」が縦に潰れて下の「鹿」と接し気味	直した
 髪	a-type-batch7.txt	よい				
