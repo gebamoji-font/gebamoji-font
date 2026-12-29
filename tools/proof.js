@@ -9,8 +9,8 @@ const { chromium } = require('playwright');
 const path = require('path');
 const root = path.resolve(__dirname, '..');
 const css = `
-@font-face{font-family:G;src:url("file://${root}/fonts/GebaProtoA.ttf")}
-@font-face{font-family:GH;src:url("file://${root}/fonts/GebaProtoA-Heavy.ttf")}
+@font-face{font-family:G;src:url("file://${root}/fonts/GebaMoji.ttf")}
+@font-face{font-family:GH;src:url("file://${root}/fonts/GebaMoji-Heavy.ttf")}
 body{margin:0;padding:24px;background:#fff;font:15px sans-serif;width:1100px}
 .row{display:flex;gap:28px;align-items:flex-start}
 .ref{overflow:hidden;position:relative;flex:none}

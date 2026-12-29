@@ -35,7 +35,7 @@ def render(font, char, abbr):
 
 
 def main():
-    fonts = [ImageFont.truetype(p, 600) for p in sys.argv[1:] or [str(ROOT / "fonts/GebaProtoA.ttf")]]
+    fonts = [ImageFont.truetype(p, 600) for p in sys.argv[1:] or [str(ROOT / "fonts/GebaMoji.ttf")]]
     books, seen = {"compare": {}, "compare-kana": {}}, {}
     for line in open(ROOT / "skeleton/refs.tsv", encoding="utf-8"):
         if line.startswith("#"):

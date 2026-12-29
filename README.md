@@ -2,7 +2,7 @@
 
 1970年代の学生運動のビラに見られる「ゲバ文字」を、デジタルフォントで再現するプロジェクトです。
 
-展示サイト: https://gebamoji-font.github.io/gebamoji-font/
+展示サイト: https://gebamoji.com/
 
 ## 方式
 
@@ -14,11 +14,14 @@
 - `skeleton/a-type-batch2.txt` 手本の見出しと題名から拾って足した残りの漢字
 - `skeleton/a-type-batch3.txt` 教育漢字の残り499字(どれも推定)と、その部品
 - `skeleton/a-type-batch4.txt` 見出しにあるのにフォントになかった漢字96字と、英大文字A〜Z
+- `skeleton/a-type-batch5.txt` 常用漢字の追加分(1回目・300字)
+- `skeleton/a-type-batch6.txt` 常用漢字の追加分(2回目・部品から組んだ317字)
+- `skeleton/a-type-batch7.txt` 常用漢字の追加分(2回目・個別作字と描き直し330字)
 - `skeleton/a-type-kana.txt` かなと記号の骨格データ。濁音・小書きは清音を部品にして組む
 - `skeleton/a-type-marks.txt` 記号36字と縦書き用24字の骨格データ(かっこ、線、点、矢印など)
 - `tools/build.py` 筆の規則とTTFの生成
 - `tools/proof.py` 実物と並べた校正画像の生成(`tools/proof.js` は、ブラウザで作る以前のもの)
-- `fonts/GebaProtoA.ttf`(標準) `fonts/GebaProtoA-Heavy.ttf`(極太) 試作フォント(漢字2,160字、英大文字、ひらがな・カタカナ一式、数字、記号。略字8字と縦組み用の字形を含む)
+- `fonts/GebaMoji.ttf`(標準) `fonts/GebaMoji-Heavy.ttf`(極太) フォント本体(Version 0.900、漢字2,160字、英大文字、ひらがな・カタカナ一式、数字、記号。略字8字と縦組み用の字形を含む。Web表示用の `.woff2` も同梱)
 - `skeleton/refs.tsv` 字形台帳(手本の字が、どの画像のどこにあるか)
 - `skeleton/worklist.tsv` 見出しに実物があり、まだ照合していない字の一覧
 - `tools/compare.py` 台帳の実物と試作を1字ずつ並べる。横書きの見出しも並べる
@@ -151,3 +154,7 @@ python3 tools/proof.py     # 校正画像。Pillow(raqm つき)が必要
 ## 出典
 
 手本の画像: 東北大学史料館「長い1960年代」デジタルアーカイブ(CC BY)、秋山義和収集学生運動ビラ集(CC BY 4.0)、吉田哲雄氏収集 東北大学学生運動関係資料(CC BY 4.0)、杉山晃一収集学生運動関係資料(CC0)。詳細は `CREDITS.txt` を参照。
+
+## ライセンス
+
+フォント本体(`fonts/`)および骨格データ・生成プログラムは [SIL Open Font License 1.1](OFL.txt) のもとで公開しています(`Copyright 2026 gebamoji-font`、予約フォント名: `GebaMoji`)。
