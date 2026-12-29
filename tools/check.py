@@ -95,7 +95,7 @@ def check(path):
 
 
 if __name__ == "__main__":
-    for name in sys.argv[1:] or [ROOT / "fonts/GebaProtoA.ttf", ROOT / "fonts/GebaProtoA-Heavy.ttf"]:
+    for name in sys.argv[1:] or [ROOT / "fonts/GebaMoji.ttf", ROOT / "fonts/GebaMoji-Heavy.ttf"]:
         check(name)
     if not sys.argv[1:]:
         check_skeletons()

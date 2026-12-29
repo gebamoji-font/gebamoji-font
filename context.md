@@ -19,7 +19,7 @@
 
 ## 進捗状況（AIが更新）
 
-最終更新: 2026-12-29
+最終更新: 2026-12-30
 
 ### 素材
 - ビラ画像: 3,013枚（`images/`）。東北大学史料館「長い1960年代」デジタルアーカイブより。CC BY、出典は `CREDITS.txt`。
@@ -33,7 +33,7 @@
 
 ### フォント(このリポジトリ)
 - 方式: 骨格(線の中心)を書き、筆の規則で太らせる(`skeleton/` → `tools/build.py` → `fonts/`)。トレースは採らない。
-- 標準 `GebaProtoA.ttf` と極太 `GebaProtoA-Heavy.ttf` の2種類
+- 標準 `GebaMoji.ttf` と極太 `GebaMoji-Heavy.ttf` の2種類(Version 0.900、ファミリー名 `GebaMoji`、Web表示用の `.woff2` も生成)
 - 収録: 漢字2,160字(766字は実物と照合、1,394字は推定。常用漢字2,136字すべてを含む)、ひらがな・カタカナ一式、数字、英大文字A〜Z、記号(「、。・「」！？ー々」に加え、かっこ・線・点・矢印など36字と縦書き用24字。うち14字はビラの見出しを手本、残り22字は推定)、略字8字、縦組み用の字形
 - 線の太さは、1字の中で1.2倍差まで
 - 横組み用(高さをそろえた形)と縦組み用(骨格どおりの形)を別に持つ。横画の右上がりは0.03
@@ -68,12 +68,20 @@
   - `GebaTraceB.otf`: 実物の線の中心を取り、共通の太さで引き直す
   - `GebaTraceC.otf`: Bに加えて、直線とベジェ曲線を当てはめる
 
-### 未決定（人間の判断待ち）
-- フォントの利用条件(ライセンス): 方向はSIL Open Font License。まだ書き込んでいない
+### ライセンス（決定済み、2026-12-30）
+- SIL Open Font License 1.1（`OFL.txt`、`Copyright 2026 gebamoji-font`、予約フォント名: `GebaMoji`）。フォントの `name` テーブルおよび展示サイトに反映済み
 
 ---
 
 ## 作業報告（AIが追記）
+
+### 2026-12-30(ライセンス確定・フォント名変更・展示サイトの軽量化とURL統一、ブランチ gemini/release-prep-1)
+- SIL Open Font License 1.1 の `OFL.txt` を追加(`Copyright 2026 gebamoji-font`、予約フォント名: `GebaMoji`)。
+- `tools/build.py` を更新し、ファミリー名を `GebaMoji`、ファイル名を `fonts/GebaMoji.ttf` / `fonts/GebaMoji-Heavy.ttf`、バージョンを `Version 0.900` に変更。`name` テーブルへ著作権・OFL 1.1・URL・バージョン、`head.fontRevision` に `0.900` を埋め込み、Web表示用の `fonts/GebaMoji.woff2` / `fonts/GebaMoji-Heavy.woff2`(各約1.3MB、TTF比で約54%削減)も同時生成するようにした。旧 `GebaProtoA*.ttf` は削除。
+- `tools/check.py`・`tools/compare.py`・`tools/proof.py`・`tools/proof.js` の参照先を `GebaMoji*.ttf` に更新。
+- 輪郭の差分確認: `GebaProtoA.ttf` / `GebaProtoA-Heavy.ttf` と比較し、全4,774字形で輪郭変更 0字。`tools/check.py`(fontTools 4.69.1 / shapely 2.2.0 / GEOS 3.14.1)も標準・極太とも小さな白 0字・枠の外 0字・消えた白 0字を確認。
+- `index.html`: `canonical` / `og:url` / `og:image` を `https://gebamoji.com/` に統一。`@font-face` と `preload` を WOFF2 優先(`font-display:swap`、TTF フォールバック)に変更し、`site/glyphs.js` を `defer` + `DOMContentLoaded` 化して初回描画のブロッキングを解消。ダウンロード欄を `Version 0.900(試作版)`・`GebaMoji*.ttf`・OFL 1.1 表記へ更新し、フッターの出典に吉田・杉山コレクションも追記。
+- `README.md`: 展示サイトURLを `https://gebamoji.com/` に統一し、`a-type-batch5〜7.txt`・新ファイル名・ライセンス節を追記。
 
 ### 2026-12-29(縦書きの看板で、半角の数字を立てる、ブランチ gemini/site-digits)
 - `index.html` の `write` で、縦書きの看板に表示する字だけ半角の数字と `% & / ¥` を全角に置き換え、縦書きで横に寝ないようにした(入力欄の文字、横書き、「まだ入っていない字」の判定は変更していない)。

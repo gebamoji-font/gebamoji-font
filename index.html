@@ -7,12 +7,14 @@
 <meta name="description" content="1970年代の学生運動のビラに書かれた「ゲバ文字」を再現するフォント。好きな言葉を立て看板に書いて試せます。">
 <meta property="og:title" content="ゲバ文字フォント">
 <meta property="og:description" content="1970年代の学生運動のビラに書かれた「ゲバ文字」を再現するフォント。">
-<meta property="og:image" content="https://gebamoji-font.github.io/gebamoji-font/site/og.png">
+<link rel="canonical" href="https://gebamoji.com/">
+<meta property="og:url" content="https://gebamoji.com/">
+<meta property="og:image" content="https://gebamoji.com/site/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preload" href="fonts/GebaProtoA.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="fonts/GebaMoji.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-@font-face{font-family:Geba;font-weight:400;font-display:block;src:url(fonts/GebaProtoA.ttf)}
-@font-face{font-family:Geba;font-weight:900;font-display:block;src:url(fonts/GebaProtoA-Heavy.ttf)}
+@font-face{font-family:Geba;font-weight:400;font-display:swap;src:url(fonts/GebaMoji.woff2) format("woff2"),url(fonts/GebaMoji.ttf) format("truetype")}
+@font-face{font-family:Geba;font-weight:900;font-display:swap;src:url(fonts/GebaMoji-Heavy.woff2) format("woff2"),url(fonts/GebaMoji-Heavy.ttf) format("truetype")}
 :root{color-scheme:light;--red:#d5231c;--ink:#111;--paper:#fff;--rule:#111;--dim:#555}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth}
@@ -168,24 +170,24 @@ footer p{max-width:52em}
 
 <section class="band get" id="get">
   <h2>フォントをもらう</h2>
-  <p>試作版です。字はこれからも増え、形も変わります。</p>
+  <p>Version 0.900(試作版)です。字はこれからも増え、形も変わります。</p>
   <div class="dl">
-    <a href="fonts/GebaProtoA.ttf" download><span aria-hidden="true">標準</span><b>標準をダウンロード(TTF)</b></a>
-    <a href="fonts/GebaProtoA-Heavy.ttf" download><span style="font-weight:900" aria-hidden="true">極太</span><b>極太をダウンロード(TTF)</b></a>
+    <a href="fonts/GebaMoji.ttf" download><span aria-hidden="true">標準</span><b>標準をダウンロード(TTF)</b></a>
+    <a href="fonts/GebaMoji-Heavy.ttf" download><span style="font-weight:900" aria-hidden="true">極太</span><b>極太をダウンロード(TTF)</b></a>
   </div>
   <p>縦書きでは、字の高さに合わせて上下が詰まります。略字は、OpenType機能の「ss01」に対応したソフトで使えます。</p>
-  <p>フォントの利用条件はまだ決まっていません。作品や製品に使う前に、<a href="https://github.com/gebamoji-font/gebamoji-font">GitHub</a>で最新の状況を確かめてください。</p>
+  <p>ライセンスは<a href="OFL.txt">SIL Open Font License 1.1</a>(Copyright 2026 gebamoji-font、予約フォント名: GebaMoji)です。個人・商用を問わず無料で使えます。</p>
 </section>
 </main>
 
 <footer class="band">
-  <p>ビラの画像: 東北大学史料館<a href="https://touda.tohoku.ac.jp/">「長い1960年代」デジタルアーカイブ</a>(後藤斉収集資料 学生運動関係ビラ、1976年頃。秋山義和収集ビラ集、1969〜70年)、<a href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a>。見出しや字の部分を切り抜いて掲載しています。</p>
+  <p>ビラの画像: 東北大学史料館<a href="https://touda.tohoku.ac.jp/">「長い1960年代」デジタルアーカイブ</a>(後藤斉収集資料、秋山義和収集ビラ集、吉田哲雄氏収集資料: <a href="https://creativecommons.org/licenses/by/4.0/deed.ja">CC BY 4.0</a> / 杉山晃一収集資料: <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.ja">CC0 1.0</a>)。見出しや字の部分を切り抜いて掲載しています。</p>
   <p>骨格データと生成プログラムは<a href="https://github.com/gebamoji-font/gebamoji-font">GitHub</a>で公開しています。</p>
 </footer>
 
-<script src="site/glyphs.js"></script>
+<script src="site/glyphs.js" defer></script>
 <script>
-{
+document.addEventListener('DOMContentLoaded',()=>{
 const $=id=>document.getElementById(id), byChar=new Map(GLYPHS.map(g=>[g[0],g]));
 const has=c=>byChar.has(c)||' 　\n!?！？０１２３４５６７８９()[]-−‐—─=~〜⋯:.,\'"/+%&○¥'.includes(c);
 
@@ -268,7 +270,7 @@ list.addEventListener('keydown',e=>{if(e.key==='Escape'&&picked){const p=picked;
 new ResizeObserver(()=>{if(picked){panel.remove();place()}}).observe(list);
 
 write(); document.fonts.load('900 100px Geba','字').then(fit); document.fonts.ready.then(fit);
-}
+});
 </script>
 </body>
 </html>

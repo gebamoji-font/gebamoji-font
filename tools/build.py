@@ -59,9 +59,14 @@ class Brush:
 
 
 # 名前: (筆, OS/2 の太さ, 出力)
+VERSION = "0.900"
+COPYRIGHT = "Copyright 2026 gebamoji-font"
+LICENSE = "This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org"
+LICENSE_URL = "https://openfontlicense.org"
+VENDOR_URL = "https://gebamoji.com/"
 WEIGHTS = {
-    "Regular": (Brush(15.0, 7.0, 5.0, 1.0, 18, 0.93, 0.8, 0.94, 0.27, 1.0, 1.1, 1.2), 700, "fonts/GebaProtoA.ttf"),
-    "Heavy": (Brush(21.0, 8.0, 4.0, 1.25, 12, 0.8, 0.7, 0.92, 0.2, 0.96, 1.25, 1.14), 900, "fonts/GebaProtoA-Heavy.ttf"),
+    "Regular": (Brush(15.0, 7.0, 5.0, 1.0, 18, 0.93, 0.8, 0.94, 0.27, 1.0, 1.1, 1.2), 700, "fonts/GebaMoji.ttf"),
+    "Heavy": (Brush(21.0, 8.0, 4.0, 1.25, 12, 0.8, 0.7, 0.92, 0.2, 0.96, 1.25, 1.14), 900, "fonts/GebaMoji-Heavy.ttf"),
 }
 
 # ---- フォントの寸法 --------------------------------------------------------
@@ -666,18 +671,27 @@ def build(src, dst, style="Regular"):
         n: (glyf[n].yMax - glyf[n].yMin + VGAP, VGAP // 2) if glyf[n].numberOfContours else (300, 0)
         for n in order})
     fb.setupVerticalHeader(ascent=500, descent=-500)
-    family = "Geba Proto A"
+    family = "GebaMoji"
     names = {"familyName": family, "styleName": style}
     if style != "Regular":  # 標準・太字以外は、古いソフト向けに別書体としても名乗る
         names = {"familyName": f"{family} {style}", "styleName": "Regular",
                  "typographicFamily": family, "typographicSubfamily": style}
-    names |= {"fullName": f"{family} {style}", "psName": f"GebaProtoA-{style}"}
+    names |= {
+        "fullName": f"{family} {style}",
+        "psName": f"GebaMoji-{style}",
+        "uniqueFontIdentifier": f"{VERSION};GEBA;GebaMoji-{style}",
+        "version": f"Version {VERSION}",
+        "copyright": COPYRIGHT,
+        "licenseDescription": LICENSE,
+        "licenseInfoURL": LICENSE_URL,
+        "vendorURL": VENDOR_URL,
+    }
     fb.setupNameTable(names)
     fb.setupOS2(sTypoAscender=ASCENT, sTypoDescender=DESCENT, usWinAscent=ASCENT,
                 usWinDescent=-DESCENT, usWeightClass=weight)
     fb.setupPost()
     # 日時を固定し、同じ入力なら同じファイルになるようにする
-    fb.updateHead(created=3849984000, modified=3849984000)
+    fb.updateHead(fontRevision=float(VERSION), created=3849984000, modified=3849984000)
     fb.font.recalcTimestamp = False
     features = "".join(
         f"feature {tag} {{ {' '.join(f'sub {a} by {b};' for a, b in pairs)} }} {tag};\n"
@@ -686,6 +700,8 @@ def build(src, dst, style="Regular"):
         fb.addOpenTypeFeatures(
             "languagesystem DFLT dflt; languagesystem kana dflt; languagesystem hani dflt;\n" + features)
     fb.save(dst)
+    fb.font.flavor = "woff2"
+    fb.save(dst.removesuffix(".ttf") + ".woff2")
     refs = [i.name for g in glyphs for i in g.items if isinstance(i, Ref)]
     print(f"{dst}: {len(order) - 2} 字形、部品 {len(set(refs))} 種を {len(refs)} か所で使用")
 

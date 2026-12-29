@@ -17,8 +17,8 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 ROOT = Path(__file__).resolve().parent.parent
-REGULAR = ROOT / "fonts/GebaProtoA.ttf"
-HEAVY = ROOT / "fonts/GebaProtoA-Heavy.ttf"
+REGULAR = ROOT / "fonts/GebaMoji.ttf"
+HEAVY = ROOT / "fonts/GebaMoji-Heavy.ttf"
 LABEL = sys.argv[1] if len(sys.argv) > 1 else "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc"
 
 
