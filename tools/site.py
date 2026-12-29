@@ -46,7 +46,8 @@ def real(chars):
         char, image, *box = line.rstrip("\n").split("\t")
         x, y, w, h = map(int, box[:4])
         if char in chars and not box[4].startswith("略字") and w * h > best.get(char, (0,))[0]:
-            best[char] = (w * h, image, (x - 6, y - 6, x + w + 6, y + h + 6))
+            m = min(6, round(max(w, h) * .03))  # 余白。広いと隣の字が写り込む
+            best[char] = (w * h, image, (x - m, y - m, x + w + m, y + h + m))
     out = ROOT / "site/real"
     out.mkdir(exist_ok=True)
     for old in out.glob("*.jpg"):

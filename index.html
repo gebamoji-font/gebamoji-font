@@ -105,6 +105,7 @@ footer p{max-width:52em}
 .steps{gap:10px}.steps figcaption{font-size:13px;line-height:1.5}.steps b{font-size:16px}
 #list{grid-template-columns:repeat(auto-fill,minmax(54px,1fr))}#list>button{font-size:38px}#list.heavy>button{font-size:34px}
 .filter .seg label{padding:0 10px;font-size:14px;white-space:nowrap}
+#kind label{padding:0 6px;font-size:13px}
 #open .bira{padding:14px}#open svg{padding:40px 14px 12px}#open .two button{font-size:12px}
 .dl{grid-template-columns:minmax(0,1fr)}
 }
@@ -221,9 +222,9 @@ const steps=(c,box)=>{
 steps('闘',$('steps'));
 
 // 一覧
-const kinds={'漢字':c=>c>='一'&&c<='鿿','ひらがな':c=>c>='ぁ'&&c<='ん','カタカナ':c=>c>='ァ'&&c<='ヴ'||c==='ー','数字':c=>c>='0'&&c<='9','記号':c=>!(c>='ぁ'&&c<='ヴ')&&!(c>='一'&&c<='鿿')&&!(c>='0'&&c<='9')&&c!=='ー'};
+const kinds={'漢字':c=>c>='一'&&c<='鿿','ひらがな':c=>c>='ぁ'&&c<='ん','カタカナ':c=>c>='ァ'&&c<='ヴ'||c==='ー','数字':c=>c>='0'&&c<='9','英字':c=>c>='A'&&c<='Z','記号':c=>!(c>='A'&&c<='Z')&&!(c>='ぁ'&&c<='ヴ')&&!(c>='一'&&c<='鿿')&&!(c>='0'&&c<='9')&&c!=='ー'};
 const num=k=>GLYPHS.filter(g=>kinds[k](g[0])).length;
-$('count').textContent=`漢字${num('漢字')}字と、ひらがな・カタカナ・数字・記号${GLYPHS.length-num('漢字')}字が入っています。`;
+$('count').textContent=`漢字${num('漢字')}字と、ひらがな・カタカナ・数字・英字・記号${GLYPHS.length-num('漢字')}字が入っています。`;
 $('kind').innerHTML=Object.keys(kinds).map((k,i)=>`<label><input type="radio" name="kind" value="${k}"${i?'':' checked'}>${k}</label>`).join('');
 const list=$('list');
 let picked=null, thick=false, bone=true;
