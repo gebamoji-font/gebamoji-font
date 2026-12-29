@@ -198,7 +198,8 @@ const fit=()=>{
 };
 const write=()=>{
   const t=input.value.replace(/\s+$/,'');
-  text.textContent=t||' ';
+  // 縦書きでは、半角の数字と % & / ¥ を全角にして立てる
+  text.textContent=(form.dir.value==='v'?t.replace(/[0-9%&/¥]/g,c=>c==='¥'?'￥':String.fromCharCode(c.charCodeAt(0)+0xFEE0)):t)||' ';
   text.className=form.dir.value; text.style.fontWeight=form.w.value;
   text.style.fontFeatureSettings=$('alt').checked?'"ss01"':'normal';
   const no=[...new Set(t)].filter(c=>!has(c));
