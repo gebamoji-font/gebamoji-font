@@ -189,7 +189,7 @@ footer p{max-width:52em}
 <script>
 document.addEventListener('DOMContentLoaded',()=>{
 const $=id=>document.getElementById(id), byChar=new Map(GLYPHS.map(g=>[g[0],g]));
-const has=c=>byChar.has(c)||' 　\n!?！？０１２３４５６７８９()[]-−‐—─=~〜⋯:.,\'"/+%&○¥'.includes(c);
+const has=c=>byChar.has(c)||(c>='Ａ'&&c<='Ｚ')||' 　\n!?！？０１２３４５６７８９()[]-−‐—─=~〜⋯:.,\'"/+%&○¥'.includes(c);
 
 // 看板: 枠いっぱいに収まる大きさにする
 const board=$('board'), text=$('text'), input=$('input'), form=$('form');
