@@ -37,7 +37,7 @@
 - 収録: 漢字2,160字(766字は実物と照合、1,394字は推定。常用漢字2,136字すべてを含む)、ひらがな・カタカナ一式、数字、英大文字A〜Z、記号(「、。・「」！？ー々」に加え、かっこ・線・点・矢印など36字と縦書き用24字。うち14字はビラの見出しを手本、残り22字は推定)、略字10字、縦組み用の字形
 - 線の太さは、1字の中で1.2倍差まで
 - 横組み用(高さをそろえた形)と縦組み用(骨格どおりの形)を別に持つ。横画の右上がりは0.03
-- 品質は `tools/check.py --strict` と `tools/verify_site.py` で検証し、GitHub Actions(雛形 `tools/ci.yml` → `.github/workflows/ci.yml` へ配置予定)で PR・`main` ごとに自動実行する設計(依存バージョンは `tools/requirements.txt` に固定、CI は `images/`・`proof/`・`site/real/` を除く軽量 sparse-checkout で実行)
+- 品質は `tools/check.py --strict` と `tools/verify_site.py` で検証し、GitHub Actions(`.github/workflows/ci.yml`、有効化済み)で `main` への PR と `main` へのプッシュごとに自動実行する(依存バージョンは `tools/requirements.txt` に固定、CI は `images/`・`proof/`・`site/real/` を除く軽量 sparse-checkout で実行)
 
 - 収録する範囲: 最終的に常用漢字すべて(人間の判断、2026-12-28)。その前に、照合・推定の字の直し・足りない字の追加を終わらせる
 
@@ -73,6 +73,10 @@
 ---
 
 ## 作業報告（AIが追記）
+
+### 2026-12-30(CI ワークフローの有効化、ブランチ gemini/ci-and-lightweight-dev)
+- 雛形 `tools/ci.yml` を `.github/workflows/ci.yml` へ移し(内容は変更なし)、GitHub Actions の `CI` を有効化した。
+- 実行結果は PR #24 の本文に記録する。
 
 ### 2026-12-30(CI整備と非破壊の軽量開発運用、ブランチ gemini/ci-and-lightweight-dev)
 - **依存バージョンの固定**: 基準環境(`fonttools==4.69.1`, `brotli==1.2.1`, `shapely==2.2.0`, `pillow==11.1.0`, `scipy==1.15.2`, `numpy==2.1.3`)を `tools/requirements.txt` に記録。
