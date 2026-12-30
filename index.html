@@ -66,13 +66,29 @@ figcaption{font-size:14px;color:var(--dim);margin-top:8px}
 .steps figcaption{color:#fff;font-size:16px}
 .steps b{display:block;font-size:20px}
 
-.filter{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-bottom:20px}
+.filter{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-bottom:14px}
 .filter .seg{border-color:#111}.filter .seg label:has(:checked){background:#111;color:#fff}
 .filter .seg label:has(:focus-visible){outline-color:#1557ff}
+.filter.searching #kind,.filter.searching #src{border-color:#888;color:var(--dim)}
+.filter.searching #kind label:has(:checked),.filter.searching #src label:has(:checked){background:var(--dim);color:#fff}
+.search{position:relative;display:flex;align-items:stretch;border:2px solid #111;background:#fff;flex:1 1 220px;max-width:340px;min-height:48px}
+.search input{flex:1;width:100%;border:0;border-radius:0;padding:0 12px;font:inherit;font-size:16px;color:var(--ink);background:transparent}
+.search input::-webkit-search-cancel-button,.search input::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none}
+.search input:focus{outline:none}
+.search:has(input:focus-visible){outline:3px solid #1557ff;outline-offset:3px}
+.search button{border:0;border-left:1px solid #111;background:none;color:var(--ink);font:400 22px/1 inherit;width:44px;cursor:pointer;padding:0}
+.search button:hover{background:var(--red);color:#fff}
+.search button[hidden]{display:none}
+.meta{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 16px;margin:0 0 12px;font-size:14px;color:var(--dim)}
+.meta p{margin:0;max-width:none}
+.legend::before{content:"";display:inline-block;width:7px;height:7px;background:var(--red);margin-right:6px;vertical-align:1px}
 #list{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));border:solid var(--rule);border-width:1px 0 0 1px}
-#list>button{font:400 46px/1 Geba;aspect-ratio:1;border:solid var(--rule);border-width:0 1px 1px 0;background:none;color:inherit;padding:0;cursor:pointer}
+#list:empty{border:0}
+#list>button{position:relative;font:400 46px/1 Geba;aspect-ratio:1;border:solid var(--rule);border-width:0 1px 1px 0;background:none;color:inherit;padding:0;cursor:pointer}
 #list.heavy>button{font-weight:900;font-size:42px}
 #list>button:hover,#list>button[aria-expanded=true]{background:var(--red);color:#fff}
+#list>button.real::after{content:"";position:absolute;top:5px;right:5px;width:6px;height:6px;background:var(--red);pointer-events:none}
+#list>button.real:hover::after,#list>button.real[aria-expanded=true]::after{background:#fff}
 #open{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;border:solid var(--rule);border-width:0 1px 1px 0;scroll-margin:80px 0 16px}
 #open.one{grid-template-columns:1fr}
 #open>div{position:relative;height:clamp(230px,34vw,440px)}
@@ -86,6 +102,15 @@ figcaption{font-size:14px;color:var(--dim);margin-top:8px}
 #open button:hover{background:var(--red);color:#fff}
 #open .x{position:absolute;top:0;right:0;width:48px;height:48px;font-size:26px;font-weight:400}
 #open .guess{position:absolute;top:12px;left:16px;font-size:14px}
+#empty{margin:0;padding:24px;border:1px solid var(--rule);color:var(--dim)}
+#empty[hidden]{display:none}
+.more{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin-top:16px}
+.more[hidden]{display:none}
+.more button{font:700 15px/1 inherit;min-height:44px;padding:0 18px;border:2px solid #111;background:#fff;color:#111;cursor:pointer}
+.more button.primary{background:#111;color:#fff}
+.more button:hover{background:var(--red);border-color:var(--red);color:#fff}
+.more button[hidden]{display:none}
+.more .note{font-size:14px;color:var(--dim);margin:0 0 0 auto}
 
 .get{background:var(--red);color:#fff}
 .dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2.5vw,32px);margin:28px auto 32px}
@@ -106,11 +131,17 @@ footer p{max-width:52em}
 @media(max-width:560px){
 .steps{gap:10px}.steps figcaption{font-size:13px;line-height:1.5}.steps b{font-size:16px}
 #list{grid-template-columns:repeat(auto-fill,minmax(54px,1fr))}#list>button{font-size:38px}#list.heavy>button{font-size:34px}
-.filter .seg label{padding:0 10px;font-size:14px;white-space:nowrap}
-#kind label{padding:0 6px;font-size:13px}
+#list>button.real::after{top:4px;right:4px;width:5px;height:5px}
+.filter{gap:8px 10px}
+.filter .seg label{padding:0 10px;font-size:13px;white-space:nowrap}
+#kind label{padding:0 7px;font-size:13px}
+.search{flex:1 1 100%;max-width:none}
+.more button{flex:1 1 auto;padding:0 12px;font-size:14px}
+.more .note{width:100%;margin-left:0}
 #open .bira{padding:14px}#open svg{padding:40px 14px 12px}#open .two button{font-size:12px}
 .dl{grid-template-columns:minmax(0,1fr)}
 }
+@media(max-width:360px){#kind label{padding:0 5px;font-size:12px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
@@ -161,11 +192,21 @@ footer p{max-width:52em}
 <section class="band" id="all">
   <h2>収録字の一覧</h2>
   <p><span id="count"></span>字を押すと、大きく開きます。</p>
-  <div class="filter">
-    <span class="seg" id="kind"></span>
-    <span class="seg"><label><input type="radio" name="lw" value="400" checked>標準</label><label><input type="radio" name="lw" value="900">極太</label></span>
+  <div class="filter" id="filter">
+    <span class="seg" id="kind" role="radiogroup" aria-label="字種"></span>
+    <span class="seg" id="src" role="radiogroup" aria-label="照合状態"><label><input type="radio" name="src" value="all" checked>すべて</label><label><input type="radio" name="src" value="real">実物照合</label><label><input type="radio" name="src" value="est">推定</label></span>
+    <span class="seg" role="radiogroup" aria-label="太さ"><label><input type="radio" name="lw" value="400" checked>標準</label><label><input type="radio" name="lw" value="900">極太</label></span>
+    <div class="search"><input id="find" type="search" placeholder="字をさがす（例：闘争・学費）" aria-label="収録字をさがす" autocomplete="off"><button id="clear" type="button" aria-label="検索をクリア" hidden>×</button></div>
   </div>
+  <div class="meta"><p id="status" role="status"></p><span class="legend">赤い印は実物ビラ写真あり</span></div>
   <div id="list"></div>
+  <p id="empty" hidden></p>
+  <div class="more" id="more" hidden>
+    <button class="primary" id="more-btn" type="button"></button>
+    <button id="all-btn" type="button">すべて表示</button>
+    <button id="fold-btn" type="button" hidden>たたむ</button>
+    <p class="note" id="more-note"></p>
+  </div>
 </section>
 
 <section class="band get" id="get">
@@ -188,7 +229,7 @@ footer p{max-width:52em}
 <script src="site/glyphs.js" defer></script>
 <script>
 document.addEventListener('DOMContentLoaded',()=>{
-const $=id=>document.getElementById(id), byChar=new Map(GLYPHS.map(g=>[g[0],g]));
+const $=id=>document.getElementById(id), byChar=new Map(GLYPHS.map(g=>[g[0],g])), realSet=new Set(REAL);
 const has=c=>byChar.has(c)||(c>='Ａ'&&c<='Ｚ')||' 　\n!?！？０１２３４５６７８９()[]-−‐—─=~〜⋯:.,\'"/+%&○¥'.includes(c);
 
 // 看板: 枠いっぱいに収まる大きさにする
@@ -227,16 +268,134 @@ steps('闘',$('steps'));
 // 一覧
 const kinds={'漢字':c=>c>='一'&&c<='鿿','ひらがな':c=>c>='ぁ'&&c<='ん','カタカナ':c=>c>='ァ'&&c<='ヴ'||c==='ー','数字':c=>c>='0'&&c<='9','英字':c=>c>='A'&&c<='Z','記号':c=>!(c>='A'&&c<='Z')&&!(c>='ぁ'&&c<='ヴ')&&!(c>='一'&&c<='鿿')&&!(c>='0'&&c<='9')&&c!=='ー'};
 const num=k=>GLYPHS.filter(g=>kinds[k](g[0])).length;
-$('count').textContent=`漢字${num('漢字')}字と、ひらがな・カタカナ・数字・英字・記号${GLYPHS.length-num('漢字')}字が入っています。`;
+const fmt=n=>n.toLocaleString('ja-JP');
+$('count').textContent=`漢字${fmt(num('漢字'))}字と、ひらがな・カタカナ・数字・英字・記号${fmt(GLYPHS.length-num('漢字'))}字が入っています。`;
 $('kind').innerHTML=Object.keys(kinds).map((k,i)=>`<label><input type="radio" name="kind" value="${k}"${i?'':' checked'}>${k}</label>`).join('');
-const list=$('list');
-let picked=null, thick=false, bone=true;
-const show=()=>{
-  const k=document.querySelector('[name=kind]:checked').value;
-  picked=null;
-  list.innerHTML=GLYPHS.filter(g=>kinds[k](g[0])).map(g=>`<button type="button">${g[0]}</button>`).join('');
+const list=$('list'), filterEl=$('filter'), find=$('find'), clearBtn=$('clear'), statusEl=$('status'), emptyEl=$('empty');
+const moreEl=$('more'), moreBtn=$('more-btn'), allBtn=$('all-btn'), foldBtn=$('fold-btn'), moreNote=$('more-note');
+const initSize=()=>window.innerWidth<=560?60:108;
+const stepSize=()=>window.innerWidth<=560?120:180;
+const symMap={'！':'!','?':'？','(':'（',')':'）','[':'［',']':'］','-':'－','−':'－','=':'＝','~':'～','〜':'～',':':'：','.':'．',',':'，','/':'／','+':'＋','%':'％','&':'＆','¥':'￥'};
+const norm=c=>{
+  if(symMap[c])return symMap[c];
+  const code=c.charCodeAt(0);
+  if(code>=0xFF10&&code<=0xFF19)return String.fromCharCode(code-0xFEE0);
+  if(code>=0xFF21&&code<=0xFF3A)return String.fromCharCode(code-0xFEE0);
+  if(code>=0x61&&code<=0x7A)return c.toUpperCase();
+  if(code>=0xFF41&&code<=0xFF5A)return String.fromCharCode(code-0xFEE0-32);
+  return c;
 };
-show(); $('kind').addEventListener('change',show);
+const makeBtn=g=>{
+  const b=document.createElement('button');
+  b.type='button'; b.textContent=g[0];
+  if(realSet.has(g[0]))b.className='real';
+  return b;
+};
+let picked=null, thick=false, bone=true, items=[], shown=0, page0=initSize(), wasSearching=false;
+const updatePager=(isSearch=false)=>{
+  const total=items.length, rest=total-shown;
+  const needPager=!isSearch&&(rest>0||shown>page0);
+  moreEl.hidden=!needPager;
+  if(!needPager)return;
+  if(rest>0){
+    const add=Math.min(stepSize(),rest);
+    moreBtn.hidden=false;
+    moreBtn.textContent=rest>add?`さらに${fmt(add)}字を見る`:`残り${fmt(rest)}字をすべて見る`;
+    allBtn.hidden=rest<=add;
+  }else{
+    moreBtn.hidden=true;
+    allBtn.hidden=true;
+  }
+  foldBtn.hidden=shown<=page0;
+  moreNote.textContent=`${fmt(shown)} / ${fmt(total)}字を表示中`;
+};
+const updateStatus=(q,miss)=>{
+  const total=items.length;
+  if(q){
+    let s=total?`検索結果 ${fmt(total)}字`:'該当する字は見つかりませんでした';
+    if(miss.length)s+=`（未収録: ${miss.join(' ')}）`;
+    statusEl.textContent=s;
+    emptyEl.hidden=total>0;
+    emptyEl.textContent=miss.length?`「${miss.join(' ')}」はまだ収録されていません。`:'該当する字は見つかりませんでした。';
+    return;
+  }
+  emptyEl.hidden=total>0;
+  if(!total)emptyEl.textContent='この条件に該当する字はありません。';
+  const k=document.querySelector('[name=kind]:checked').value;
+  const s=document.querySelector('[name=src]:checked').value;
+  const sl=s==='real'?'・実物照合':s==='est'?'・推定':'';
+  statusEl.textContent=total>shown?`${k}${sl} ${fmt(total)}字のうち ${fmt(shown)}字を表示中`:`${k}${sl} ${fmt(total)}字`;
+};
+const appendItems=target=>{
+  const frag=document.createDocumentFragment();
+  for(let i=shown;i<target;i++)frag.append(makeBtn(items[i]));
+  list.append(frag);
+  shown=target;
+  if(picked){panel.remove();place()}
+};
+const show=(fromSearch=false)=>{
+  const q=find.value.replace(/\s+/g,'');
+  clearBtn.hidden=!find.value;
+  if(fromSearch&&!q&&!wasSearching)return;
+  wasSearching=!!q;
+  filterEl.classList.toggle('searching',!!q);
+  picked=null;
+  panel.remove();
+  page0=initSize();
+  let miss=[];
+  if(q){
+    const seen=new Set();
+    items=[];
+    for(const raw of q){
+      const c=norm(raw);
+      if(seen.has(c))continue;
+      seen.add(c);
+      const g=byChar.get(c);
+      if(g)items.push(g); else miss.push(raw);
+    }
+  }else{
+    const k=document.querySelector('[name=kind]:checked').value;
+    const s=document.querySelector('[name=src]:checked').value;
+    items=GLYPHS.filter(g=>kinds[k](g[0])&&(s==='all'||(s==='real'?g[1]:!g[1])));
+  }
+  list.innerHTML='';
+  shown=0;
+  const first=q?items.length:Math.min(page0,items.length);
+  appendItems(first);
+  updateStatus(q,miss);
+  updatePager(!!q);
+};
+for(const el of [$('kind'),$('src')]){
+  let changed=false;
+  el.addEventListener('change',()=>{changed=true;if(find.value)find.value='';show()});
+  el.addEventListener('click',e=>{
+    if(changed){changed=false;return}
+    if(find.value&&e.target.matches('input')){find.value='';show()}
+  });
+}
+find.addEventListener('input',e=>{clearBtn.hidden=!find.value;if(!e.isComposing)show(true)});
+find.addEventListener('compositionend',()=>show(true));
+clearBtn.addEventListener('click',()=>{find.value='';show(true);find.focus()});
+moreBtn.addEventListener('click',()=>{
+  appendItems(Math.min(items.length,shown+stepSize()));
+  updateStatus('',[]);
+  updatePager();
+});
+allBtn.addEventListener('click',()=>{
+  appendItems(items.length);
+  updateStatus('',[]);
+  updatePager();
+});
+foldBtn.addEventListener('click',()=>{
+  shut();
+  page0=initSize();
+  list.innerHTML='';
+  shown=0;
+  appendItems(Math.min(page0,items.length));
+  updateStatus('',[]);
+  updatePager();
+  if($('all').getBoundingClientRect().top<0)$('all').scrollIntoView({block:'start'});
+});
 document.querySelectorAll('[name=lw]').forEach(r=>r.addEventListener('change',()=>list.classList.toggle('heavy',r.value==='900')));
 // 選んだ字を、その行のすぐ下に開く
 const drawNow=()=>{
@@ -252,11 +411,12 @@ const place=()=>{
 const panel=document.createElement('div'); panel.id='open';
 const shut=()=>{panel.remove();picked?.setAttribute('aria-expanded','false');picked=null};
 const openUp=b=>{
-  const c=b.textContent, real=REAL.includes(c);
+  const c=b.textContent, real=realSet.has(c);
   shut(); picked=b; b.setAttribute('aria-expanded','true');
   panel.className=real?'':'one';
+  const tag=real?'':(byChar.get(c)[1]?'<span class="guess">実物照合済み（写真なし）</span>':'<span class="guess">推定した形</span>');
   panel.innerHTML=(real?`<div class="bira"><img src="site/real/${c.codePointAt(0).toString(16)}.jpg" alt="実物のビラの「${c}」"></div>`:'')
-    +`<div class="now"><svg></svg>${byChar.get(c)[1]?'':'<span class="guess">推定した形</span>'}<button class="x" type="button" aria-label="閉じる">×</button><div class="two"><button id="thick" type="button"></button><button id="bone" type="button"></button></div></div>`;
+    +`<div class="now"><svg></svg>${tag}<button class="x" type="button" aria-label="閉じる">×</button><div class="two"><button id="thick" type="button"></button><button id="bone" type="button"></button></div></div>`;
   place(); drawNow(); panel.scrollIntoView({block:'nearest'});
 };
 list.addEventListener('click',e=>{
@@ -269,6 +429,7 @@ list.addEventListener('click',e=>{
 list.addEventListener('keydown',e=>{if(e.key==='Escape'&&picked){const p=picked;shut();p.focus()}});
 new ResizeObserver(()=>{if(picked){panel.remove();place()}}).observe(list);
 
+show();
 write(); document.fonts.load('900 100px Geba','字').then(fit); document.fonts.ready.then(fit);
 });
 </script>
