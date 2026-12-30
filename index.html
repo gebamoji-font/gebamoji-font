@@ -69,9 +69,11 @@ figcaption{font-size:14px;color:var(--dim);margin-top:8px}
 .filter{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-bottom:14px}
 .filter .seg{border-color:#111}.filter .seg label:has(:checked){background:#111;color:#fff}
 .filter .seg label:has(:focus-visible){outline-color:#1557ff}
-.filter.searching #kind,.filter.searching #src{opacity:.42}
+.filter.searching #kind,.filter.searching #src{border-color:#888;color:var(--dim)}
+.filter.searching #kind label:has(:checked),.filter.searching #src label:has(:checked){background:var(--dim);color:#fff}
 .search{position:relative;display:flex;align-items:stretch;border:2px solid #111;background:#fff;flex:1 1 220px;max-width:340px;min-height:48px}
 .search input{flex:1;width:100%;border:0;border-radius:0;padding:0 12px;font:inherit;font-size:16px;color:var(--ink);background:transparent}
+.search input::-webkit-search-cancel-button,.search input::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none}
 .search input:focus{outline:none}
 .search:has(input:focus-visible){outline:3px solid #1557ff;outline-offset:3px}
 .search button{border:0;border-left:1px solid #111;background:none;color:var(--ink);font:400 22px/1 inherit;width:44px;cursor:pointer;padding:0}
@@ -139,6 +141,7 @@ footer p{max-width:52em}
 #open .bira{padding:14px}#open svg{padding:40px 14px 12px}#open .two button{font-size:12px}
 .dl{grid-template-columns:minmax(0,1fr)}
 }
+@media(max-width:360px){#kind label{padding:0 5px;font-size:12px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
@@ -190,9 +193,9 @@ footer p{max-width:52em}
   <h2>収録字の一覧</h2>
   <p><span id="count"></span>字を押すと、大きく開きます。</p>
   <div class="filter" id="filter">
-    <span class="seg" id="kind"></span>
-    <span class="seg" id="src"><label><input type="radio" name="src" value="all" checked>すべて</label><label><input type="radio" name="src" value="real">実物照合</label><label><input type="radio" name="src" value="est">推定</label></span>
-    <span class="seg"><label><input type="radio" name="lw" value="400" checked>標準</label><label><input type="radio" name="lw" value="900">極太</label></span>
+    <span class="seg" id="kind" role="radiogroup" aria-label="字種"></span>
+    <span class="seg" id="src" role="radiogroup" aria-label="照合状態"><label><input type="radio" name="src" value="all" checked>すべて</label><label><input type="radio" name="src" value="real">実物照合</label><label><input type="radio" name="src" value="est">推定</label></span>
+    <span class="seg" role="radiogroup" aria-label="太さ"><label><input type="radio" name="lw" value="400" checked>標準</label><label><input type="radio" name="lw" value="900">極太</label></span>
     <div class="search"><input id="find" type="search" placeholder="字をさがす（例：闘争・学費）" aria-label="収録字をさがす" autocomplete="off"><button id="clear" type="button" aria-label="検索をクリア" hidden>×</button></div>
   </div>
   <div class="meta"><p id="status" role="status"></p><span class="legend">赤い印は実物ビラ写真あり</span></div>
@@ -272,7 +275,9 @@ const list=$('list'), filterEl=$('filter'), find=$('find'), clearBtn=$('clear'),
 const moreEl=$('more'), moreBtn=$('more-btn'), allBtn=$('all-btn'), foldBtn=$('fold-btn'), moreNote=$('more-note');
 const initSize=()=>window.innerWidth<=560?60:108;
 const stepSize=()=>window.innerWidth<=560?120:180;
+const symMap={'！':'!','?':'？','(':'（',')':'）','[':'［',']':'］','-':'－','−':'－','=':'＝','~':'～','〜':'～',':':'：','.':'．',',':'，','/':'／','+':'＋','%':'％','&':'＆','¥':'￥'};
 const norm=c=>{
+  if(symMap[c])return symMap[c];
   const code=c.charCodeAt(0);
   if(code>=0xFF10&&code<=0xFF19)return String.fromCharCode(code-0xFEE0);
   if(code>=0xFF21&&code<=0xFF3A)return String.fromCharCode(code-0xFEE0);
@@ -286,7 +291,7 @@ const makeBtn=g=>{
   if(realSet.has(g[0]))b.className='real';
   return b;
 };
-let picked=null, thick=false, bone=true, items=[], shown=0, page0=initSize();
+let picked=null, thick=false, bone=true, items=[], shown=0, page0=initSize(), wasSearching=false;
 const updatePager=(isSearch=false)=>{
   const total=items.length, rest=total-shown;
   const needPager=!isSearch&&(rest>0||shown>page0);
@@ -328,9 +333,11 @@ const appendItems=target=>{
   shown=target;
   if(picked){panel.remove();place()}
 };
-const show=()=>{
+const show=(fromSearch=false)=>{
   const q=find.value.replace(/\s+/g,'');
   clearBtn.hidden=!find.value;
+  if(fromSearch&&!q&&!wasSearching)return;
+  wasSearching=!!q;
   filterEl.classList.toggle('searching',!!q);
   picked=null;
   panel.remove();
@@ -359,11 +366,16 @@ const show=()=>{
   updatePager(!!q);
 };
 for(const el of [$('kind'),$('src')]){
-  el.addEventListener('change',()=>{if(find.value)find.value='';show()});
-  el.addEventListener('click',()=>{if(find.value){find.value='';show()}});
+  let changed=false;
+  el.addEventListener('change',()=>{changed=true;if(find.value)find.value='';show()});
+  el.addEventListener('click',e=>{
+    if(changed){changed=false;return}
+    if(find.value&&e.target.matches('input')){find.value='';show()}
+  });
 }
-find.addEventListener('input',show);
-clearBtn.addEventListener('click',()=>{find.value='';show();find.focus()});
+find.addEventListener('input',e=>{clearBtn.hidden=!find.value;if(!e.isComposing)show(true)});
+find.addEventListener('compositionend',()=>show(true));
+clearBtn.addEventListener('click',()=>{find.value='';show(true);find.focus()});
 moreBtn.addEventListener('click',()=>{
   appendItems(Math.min(items.length,shown+stepSize()));
   updateStatus('',[]);
@@ -376,6 +388,7 @@ allBtn.addEventListener('click',()=>{
 });
 foldBtn.addEventListener('click',()=>{
   shut();
+  page0=initSize();
   list.innerHTML='';
   shown=0;
   appendItems(Math.min(page0,items.length));
@@ -401,8 +414,9 @@ const openUp=b=>{
   const c=b.textContent, real=realSet.has(c);
   shut(); picked=b; b.setAttribute('aria-expanded','true');
   panel.className=real?'':'one';
+  const tag=real?'':(byChar.get(c)[1]?'<span class="guess">実物照合済み（写真なし）</span>':'<span class="guess">推定した形</span>');
   panel.innerHTML=(real?`<div class="bira"><img src="site/real/${c.codePointAt(0).toString(16)}.jpg" alt="実物のビラの「${c}」"></div>`:'')
-    +`<div class="now"><svg></svg>${byChar.get(c)[1]?'':'<span class="guess">推定した形</span>'}<button class="x" type="button" aria-label="閉じる">×</button><div class="two"><button id="thick" type="button"></button><button id="bone" type="button"></button></div></div>`;
+    +`<div class="now"><svg></svg>${tag}<button class="x" type="button" aria-label="閉じる">×</button><div class="two"><button id="thick" type="button"></button><button id="bone" type="button"></button></div></div>`;
   place(); drawNow(); panel.scrollIntoView({block:'nearest'});
 };
 list.addEventListener('click',e=>{
