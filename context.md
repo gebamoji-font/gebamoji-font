@@ -37,7 +37,7 @@
 - 収録: 漢字2,160字(766字は実物と照合、1,394字は推定。常用漢字2,136字すべてを含む)、ひらがな・カタカナ一式、数字、英大文字A〜Z、記号(「、。・「」！？ー々」に加え、かっこ・線・点・矢印など36字と縦書き用24字。うち14字はビラの見出しを手本、残り22字は推定)、略字10字、縦組み用の字形
 - 線の太さは、1字の中で1.2倍差まで
 - 横組み用(高さをそろえた形)と縦組み用(骨格どおりの形)を別に持つ。横画の右上がりは0.03
-- 品質は `tools/check.py` で数える
+- 品質は `tools/check.py --strict` と `tools/verify_site.py` で検証し、GitHub Actions(雛形 `tools/ci.yml` → `.github/workflows/ci.yml` へ配置予定)で PR・`main` ごとに自動実行する設計(依存バージョンは `tools/requirements.txt` に固定、CI は `images/`・`proof/`・`site/real/` を除く軽量 sparse-checkout で実行)
 
 - 収録する範囲: 最終的に常用漢字すべて(人間の判断、2026-12-28)。その前に、照合・推定の字の直し・足りない字の追加を終わらせる
 
@@ -73,6 +73,16 @@
 ---
 
 ## 作業報告（AIが追記）
+
+### 2026-12-30(CI整備と非破壊の軽量開発運用、ブランチ gemini/ci-and-lightweight-dev)
+- **依存バージョンの固定**: 基準環境(`fonttools==4.69.1`, `brotli==1.2.1`, `shapely==2.2.0`, `pillow==11.1.0`, `scipy==1.15.2`, `numpy==2.1.3`)を `tools/requirements.txt` に記録。
+- **品質ゲート・整合性検証ツールの整備**:
+  - `tools/check.py` に `--strict` オプションを追加し、かな外れ値・小さな白・枠の外・消えた白が1件でもあれば終了コード 1 で落とせるようにした(省略時の挙動は従来どおり)。
+  - `tools/verify_site.py` を新規追加し、`OFL.txt`・TTF/WOFF2 整合性・`skeleton/*.txt + TWINS` と `cmap`/GSUB `ss01` の1対1一致・`site/glyphs.js` と `index.html` の構文および `has(c)` の `cmap` 100%網羅・`skeleton/refs.tsv` の書式と略字登録を高速検証できるようにした。
+- **非破壊の軽量運用(`sparse-checkout`)対応**:
+  - リポジトリ履歴は書き換えず、`images/`(約1.97GB)を除いた約14MBの軽量チェックアウトで作業できるよう `tools/site.py` に `--glyphs-only`（および `images/` 不在時の自動フォールバック）を追加し、`README.md` に軽量クローン手順を追記。
+- **GitHub Actions CI 雛形**: `tools/ci.yml` を追加(`filter: blob:none` + `sparse-checkout` で `images/`・`proof/`・`site/real/` を除外して `tools/verify_site.py` と `tools/check.py --strict` を自動実行)。OAuth トークンに `workflow` スコープがないため、`.github/workflows/ci.yml` への配置は人間側で実施する。
+- **ローカル検証**: `python3 tools/verify_site.py` および `python3 tools/check.py --strict` を実行し、全項目通過(終了コード 0)を確認。
 
 ### 2026-12-30(太さのばらつき改善・略字2字追加・全角英字と細かな整合性の回収、ブランチ gemini/weight-and-polish)
 - **字ごとの太さのばらつき改善**:
