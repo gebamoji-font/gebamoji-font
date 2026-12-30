@@ -65,7 +65,7 @@ LICENSE = "This Font Software is licensed under the SIL Open Font License, Versi
 LICENSE_URL = "https://openfontlicense.org"
 VENDOR_URL = "https://gebamoji.com/"
 WEIGHTS = {
-    "Regular": (Brush(15.0, 7.0, 5.0, 1.0, 18, 0.93, 0.8, 0.94, 0.27, 1.0, 1.1, 1.2), 700, "fonts/GebaMoji.ttf"),
+    "Regular": (Brush(15.0, 7.0, 5.0, 1.0, 18, 0.93, 0.87, 0.94, 0.27, 1.0, 1.1, 1.2), 700, "fonts/GebaMoji.ttf"),
     "Heavy": (Brush(21.0, 8.0, 4.0, 1.25, 12, 0.8, 0.7, 0.92, 0.2, 0.96, 1.25, 1.14), 900, "fonts/GebaMoji-Heavy.ttf"),
 }
 
@@ -616,7 +616,7 @@ def shape_glyph(job):
     return draw(shape, height, 0, size, side), plain
 
 
-TWINS = {"!": "！", "？": "?", **{str(n): chr(0xFF10 + n) for n in range(10)},  # 全角と半角で同じ字形を使う
+TWINS = {"!": "！", "？": "?", **{str(n): chr(0xFF10 + n) for n in range(10)}, **{chr(0x41 + i): chr(0xFF21 + i) for i in range(26)},  # 全角と半角で同じ字形を使う
         "（": "(", "）": ")", "［": "[", "］": "]", "－": "-−‐", "―": "—─", "＝": "=",
         "～": "~〜", "…": "⋯", "：": ":", "．": ".", "，": ",", "’": "'", "”": "\"",
         "／": "/", "＋": "+", "％": "%", "＆": "&", "〇": "○", "￥": "¥"}

@@ -189,7 +189,7 @@ footer p{max-width:52em}
 <script>
 document.addEventListener('DOMContentLoaded',()=>{
 const $=id=>document.getElementById(id), byChar=new Map(GLYPHS.map(g=>[g[0],g]));
-const has=c=>byChar.has(c)||' 　\n!?！？０１２３４５６７８９()[]-−‐—─=~〜⋯:.,\'"/+%&○¥'.includes(c);
+const has=c=>byChar.has(c)||(c>='Ａ'&&c<='Ｚ')||' 　\n!?！？０１２３４５６７８９()[]-−‐—─=~〜⋯:.,\'"/+%&○¥'.includes(c);
 
 // 看板: 枠いっぱいに収まる大きさにする
 const board=$('board'), text=$('text'), input=$('input'), form=$('form');
@@ -200,8 +200,8 @@ const fit=()=>{
 };
 const write=()=>{
   const t=input.value.replace(/\s+$/,'');
-  // 縦書きでは、半角の数字と % & / ¥ を全角にして立てる
-  text.textContent=(form.dir.value==='v'?t.replace(/[0-9%&/¥]/g,c=>c==='¥'?'￥':String.fromCharCode(c.charCodeAt(0)+0xFEE0)):t)||' ';
+  // 縦書きでは、半角の数字・英大文字と % & / ¥ を全角にして立てる
+  text.textContent=(form.dir.value==='v'?t.replace(/[0-9A-Z%&/¥]/g,c=>c==='¥'?'￥':String.fromCharCode(c.charCodeAt(0)+0xFEE0)):t)||' ';
   text.className=form.dir.value; text.style.fontWeight=form.w.value;
   text.style.fontFeatureSettings=$('alt').checked?'"ss01"':'normal';
   const no=[...new Set(t)].filter(c=>!has(c));
