@@ -8,6 +8,7 @@
 """
 import json
 import re
+import sys
 from dataclasses import replace
 from pathlib import Path
 
@@ -79,14 +80,24 @@ def main():
                      path(B.outline(g, line), 0 if g.adv else shape.bounds[0], height, brush.side)])
     # 記号、ひらがな、カタカナ、漢字の順
     rows.sort(key=lambda r: ("ぁ" <= r[0] <= "ヺ") + 2 * ("一" <= r[0] <= "鿿"))
-    shown = real({r[0] for r in rows})
-    (ROOT / "site/glyphs.js").write_text(
-        f"const ALT={json.dumps(alt, ensure_ascii=False)};\nconst REAL={json.dumps(shown, ensure_ascii=False)};\nconst GLYPHS={json.dumps(rows, ensure_ascii=False, separators=(',', ':'))};\n",
+    glyphs_only = "--glyphs-only" in sys.argv[1:] or not (ROOT / "images").is_dir()
+    gjs = ROOT / "site/glyphs.js"
+    if glyphs_only:
+        m = re.search(r"^const REAL=(.*);$", gjs.read_text(encoding="utf-8"), re.M)
+        if not m:
+            sys.exit("既存の site/glyphs.js から REAL を読み取れませんでした")
+        real_js = m.group(1)
+    else:
+        real_js = json.dumps(real({r[0] for r in rows}), ensure_ascii=False)
+    gjs.write_text(
+        f"const ALT={json.dumps(alt, ensure_ascii=False)};\nconst REAL={real_js};\nconst GLYPHS={json.dumps(rows, ensure_ascii=False, separators=(',', ':'))};\n",
         encoding="utf-8")
-    for name, (image, x, y, w, h) in CROPS.items():
-        Image.open(ROOT / f"images/{image}.jpg").convert("RGB").crop((x, y, x + w, y + h)).save(
-            ROOT / f"site/bira-{name}.jpg", quality=86)
-    print(f"site/glyphs.js: {len(rows)} 字、うち実物と照合 {sum(r[1] for r in rows)} 字")
+    if not glyphs_only:
+        for name, (image, x, y, w, h) in CROPS.items():
+            Image.open(ROOT / f"images/{image}.jpg").convert("RGB").crop((x, y, x + w, y + h)).save(
+                ROOT / f"site/bira-{name}.jpg", quality=86)
+    mode = " (glyphs.js のみ更新)" if glyphs_only else ""
+    print(f"site/glyphs.js: {len(rows)} 字、うち実物と照合 {sum(r[1] for r in rows)} 字{mode}")
 
 
 if __name__ == "__main__":

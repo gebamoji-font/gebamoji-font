@@ -143,11 +143,24 @@
 ## 使い方
 
 ```bash
-pip install fonttools shapely
-python3 tools/build.py         # 標準と極太を両方作る
-python3 tools/compare.py   # 実物との照合画像。Pillow が必要
-python3 tools/check.py     # 高さ、太さ、つぶれの数。Pillow と scipy が必要
-python3 tools/proof.py     # 校正画像。Pillow(raqm つき)が必要
+pip install -r tools/requirements.txt
+python3 tools/build.py          # 標準と極太の TTF / WOFF2 を両方作る
+python3 tools/verify_site.py    # フォント・展示サイト・台帳の整合性を高速検証
+python3 tools/check.py --strict # 高さ、太さ、つぶれの数(問題があれば終了コード1)
+python3 tools/site.py --glyphs-only  # images/ なしで site/glyphs.js のみ更新
+python3 tools/compare.py        # 実物との照合画像(images/ が必要)
+python3 tools/proof.py          # 校正画像(Pillow + raqm と images/ が必要)
+```
+
+## 軽量クローン(開発向け)
+
+手本のビラ画像(`images/` 約 1.97 GB)や校正画像(`proof/` 約 66 MB)を除いてチェックアウトすると、約 14 MB でフォントの生成・検証・展示サイトの編集ができます。
+
+```bash
+git clone --filter=blob:none --no-checkout https://github.com/gebamoji-font/gebamoji-font.git
+cd gebamoji-font
+git sparse-checkout set --no-cone '/*' '!/images/' '!/proof/' '!/site/real/'
+git checkout main
 ```
 
 縦組みでは全角の「！」を使ってください(半角はソフトによって横倒しになります)。

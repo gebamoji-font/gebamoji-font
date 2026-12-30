@@ -65,10 +65,13 @@ def lost_white(job):
 
 def check_skeletons():
     glyphs = [g for g in B.parse([ROOT / s for s in B.SOURCES]) if not g.tag and B.is_kanji(g.char)]
+    failed = 0
     with ProcessPoolExecutor() as pool:
         for style, (brush, _, _) in B.WEIGHTS.items():
             lost = [c for c, n in pool.map(lost_white, [(g, brush) for g in glyphs], chunksize=8) if n]
             print(f"骨格 {style}: 消えた白 {len(lost)} 字: {''.join(lost)}")
+            failed += len(lost)
+    return failed
 
 
 def check(path):
@@ -92,10 +95,16 @@ def check(path):
     print(f"  かなの太さ 中央値から2割以上外れた字: {len(odd)} 字 {''.join(odd)}")
     print(f"  小さな白  {len(tiny)} 字: {''.join(tiny)}")
     print(f"  枠の外    {len(out)} 字: {''.join(out)}")
+    return len(odd) + len(tiny) + len(out)
 
 
 if __name__ == "__main__":
-    for name in sys.argv[1:] or [ROOT / "fonts/GebaMoji.ttf", ROOT / "fonts/GebaMoji-Heavy.ttf"]:
-        check(name)
-    if not sys.argv[1:]:
-        check_skeletons()
+    args = [a for a in sys.argv[1:] if a != "--strict"]
+    strict = "--strict" in sys.argv[1:]
+    failed = 0
+    for name in args or [ROOT / "fonts/GebaMoji.ttf", ROOT / "fonts/GebaMoji-Heavy.ttf"]:
+        failed += check(name)
+    if not args:
+        failed += check_skeletons()
+    if strict and failed:
+        sys.exit(1)
