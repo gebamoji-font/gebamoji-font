@@ -59,7 +59,7 @@ class Brush:
 
 
 # 名前: (筆, OS/2 の太さ, 出力)
-VERSION = "0.900"
+VERSION = "1.000"
 COPYRIGHT = "Copyright 2026 gebamoji-font"
 LICENSE = "This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org"
 LICENSE_URL = "https://openfontlicense.org"

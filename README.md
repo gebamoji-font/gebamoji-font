@@ -21,7 +21,7 @@
 - `skeleton/a-type-marks.txt` 記号36字と縦書き用24字の骨格データ(かっこ、線、点、矢印など)
 - `tools/build.py` 筆の規則とTTFの生成
 - `tools/proof.py` 実物と並べた校正画像の生成(`tools/proof.js` は、ブラウザで作る以前のもの)
-- `fonts/GebaMoji.ttf`(標準) `fonts/GebaMoji-Heavy.ttf`(極太) フォント本体(Version 0.900、漢字2,160字、英大文字、ひらがな・カタカナ一式、数字、記号。略字10字と縦組み用の字形を含む。Web表示用の `.woff2` も同梱)
+- `fonts/GebaMoji.ttf`(標準) `fonts/GebaMoji-Heavy.ttf`(極太) フォント本体(Version 1.000、漢字2,160字、英大文字、ひらがな・カタカナ一式、数字、記号。略字10字と縦組み用の字形を含む。Web表示用の `.woff2` も同梱)
 - `skeleton/refs.tsv` 字形台帳(手本の字が、どの画像のどこにあるか)
 - `skeleton/worklist.tsv` 見出しに実物があり、まだ照合していない字の一覧
 - `tools/compare.py` 台帳の実物と試作を1字ずつ並べる。横書きの見出しも並べる
